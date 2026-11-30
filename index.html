@@ -859,5 +859,245 @@ function escape(s) {
 
 loadData();
 </script>
+"<style>
+  #chatFab {
+    position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+    width: 54px; height: 54px; border-radius: 50%; border: none;
+    background: var(--accent); color: #0a0f1c; z-index: 60; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  #chatFab:active { transform: scale(0.92); }
+  #chatFab svg { width: 26px; height: 26px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  #chatBadge {
+    position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px;
+    border-radius: 11px; background: #ef4444; color: #fff; font-size: 12px; font-weight: 800;
+    display: none; align-items: center; justify-content: center; border: 2px solid var(--bg-base);
+  }
+  #chatBadge.show { display: flex; }
+
+  #chatPanel {
+    position: fixed; left: 0; bottom: 0; width: 100%; max-width: 500px; height: 72dvh;
+    background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 24px 24px 0 0;
+    z-index: 220; display: flex; flex-direction: column;
+    transform: translateY(110%); transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #chatPanel.open { transform: translateY(0); }
+
+  .chat-head { display: flex; align-items: center; gap: 8px; padding: 14px 14px 6px; }
+  .chat-title { font-size: 17px; font-weight: 700; flex: 1; }
+  #chatWho {
+    background: rgba(212,175,55,0.12); color: var(--accent); border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer; max-width: 150px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chat-close {
+    width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255,255,255,0.1); color: var(--text-main); font-size: 16px; font-weight: 700;
+  }
+  .chat-note { padding: 0 16px 8px; font-size: 12px; color: var(--text-muted); }
+
+  #chatList { flex: 1; overflow-y: auto; padding: 8px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .chat-empty { margin: auto; color: var(--text-muted); font-size: 14px; }
+  .chat-msg { max-width: 82%; align-self: flex-start; }
+  .chat-msg.mine { align-self: flex-end; }
+  .chat-meta { font-size: 11px; color: var(--text-muted); margin: 0 6px 2px; }
+  .chat-msg.mine .chat-meta { text-align: right; }
+  .chat-text {
+    padding: 9px 13px; border-radius: 16px 16px 16px 4px; background: rgba(255,255,255,0.09);
+    font-size: 15px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .chat-msg.mine .chat-text { background: var(--accent); color: #0a0f1c; border-radius: 16px 16px 4px 16px; font-weight: 500; }
+
+  .chat-input-row { display: flex; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+  #chatInput {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; font-size: 16px;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); color: var(--text-main); outline: none;
+  }
+  #chatSendBtn {
+    width: 48px; border-radius: 14px; border: none; background: var(--accent); color: #0a0f1c;
+    font-size: 18px; font-weight: 800; cursor: pointer;
+  }
+  #chatSendBtn:disabled { opacity: 0.5; }
+
+  #chatPick {
+    display: none; position: absolute; left: 0; right: 0; top: 62px; bottom: 0; z-index: 2;
+    background: rgba(15, 23, 42, 0.99); flex-direction: column; gap: 8px; padding: 16px; overflow-y: auto;
+    border-radius: 0 0 0 0;
+  }
+  .chat-pick-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .chat-name-input {
+    padding: 14px; border-radius: 14px; font-size: 16px; outline: none;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06); color: var(--text-main);
+  }
+  .chat-name-go {
+    padding: 14px; border-radius: 14px; border: none; background: var(--accent); color: #0a0f1c;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .chat-name-go:active { transform: scale(0.97); }
+</style>
+
+
+<!-- ================= 2) HTML ================= -->
+<button id=""chatFab"" type=""button"" onclick=""toggleChat()"" aria-label=""Chat"">
+  <svg viewBox=""0 0 24 24""><path d=""M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z""></path></svg>
+  <span id=""chatBadge""></span>
+</button>
+
+<div id=""chatPanel"">
+  <div class=""chat-head"">
+    <div class=""chat-title"">💬 Chat azi</div>
+    <button id=""chatWho"" type=""button"" onclick=""chatShowPicker()""></button>
+    <button class=""chat-close"" type=""button"" onclick=""toggleChat()"" aria-label=""Închide"">✕</button>
+  </div>
+  <div class=""chat-note"">Mesajele se șterg automat la 00:00</div>
+  <div id=""chatPick""></div>
+  <div id=""chatList""></div>
+  <div class=""chat-input-row"">
+    <input id=""chatInput"" type=""text"" maxlength=""500"" placeholder=""Scrie un mesaj..."" autocomplete=""off""
+           onkeydown=""if(event.key==='Enter'){chatSend();}"">
+    <button id=""chatSendBtn"" type=""button"" onclick=""chatSend()"">➤</button>
+  </div>
+</div>
+
+
+<!-- ================= 3) JS (în interiorul <script>, înainte de loadData();) ================= -->
+<script>
+/* ===== CHAT ZILNIC ===== */
+const CHAT_API_URL = "https://script.google.com/macros/s/AKfycbzDVQaGARijtGyufJ2snhI7ySHZUE2YdixWeGxEmGM2cZh6rbQNMsv6ftEaSU6TL6HGug/exec";   // URL-ul de la Deploy al scriptului de chat
+const CHAT_FAST = 3000;    // interval când chatul e deschis
+const CHAT_SLOW = 15000;   // interval când e închis (doar pentru insigna roșie)
+
+let chatMsgs = [];
+let chatOpen = false;
+let chatBusy = false;
+let chatDay = """";
+let chatNames = [];
+
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+let chatMe = lsGet(""ayt_chat_me"", """");
+let chatSeen = Number(lsGet(""ayt_chat_seen"", ""0""));
+
+async function chatCall(payload) {
+  const r = await fetch(CHAT_API_URL, {
+    method: ""POST"",
+    headers: { ""Content-Type"": ""text/plain;charset=utf-8"" },
+    body: JSON.stringify(payload)
+  });
+  return r.json();
+}
+
+async function chatPoll(force) {
+  if ((chatBusy && !force) || document.hidden) return;
+  chatBusy = true;
+  try {
+    const since = chatMsgs.length ? chatMsgs[chatMsgs.length - 1].id : 0;
+    const d = await chatCall({ action: ""chatList"", since: since });
+    if (d.status !== ""success"") return;
+    if (chatDay && d.today !== chatDay) chatMsgs = [];   // a trecut miezul nopții
+    chatDay = d.today;
+    const known = new Set(chatMsgs.map(m => m.id));
+    d.messages.forEach(m => { if (!known.has(m.id)) chatMsgs.push(m); });
+    chatMsgs.sort((a, b) => a.id - b.id);
+    chatRender();
+  } catch (e) { /* tăcut */ }
+  finally { chatBusy = false; }
+}
+
+function chatRender(forceScroll) {
+  const badge = document.getElementById(""chatBadge"");
+  const n = chatOpen ? 0 : chatMsgs.filter(m => m.id > chatSeen && m.sender !== chatMe).length;
+  badge.textContent = n > 9 ? ""9+"" : String(n);
+  badge.classList.toggle(""show"", n > 0);
+  document.getElementById(""chatWho"").textContent = chatMe ? ""👤 "" + chatMe : ""Alege numele"";
+  if (!chatOpen) return;
+
+  if (chatMsgs.length) {
+    chatSeen = Math.max(chatSeen, chatMsgs[chatMsgs.length - 1].id);
+    lsSet(""ayt_chat_seen"", String(chatSeen));
+  }
+
+  const list = document.getElementById(""chatList"");
+  const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+  list.innerHTML = chatMsgs.length
+    ? chatMsgs.map(m => {
+        const mine = m.sender === chatMe;
+        return `<div class=""chat-msg ${mine ? ""mine"" : """"}"">
+          <div class=""chat-meta"">${mine ? """" : escape(m.sender) + "" · ""}${escape(m.time)}</div>
+          <div class=""chat-text"">${escape(m.text)}</div>
+        </div>`;
+      }).join("""")
+    : `<div class=""chat-empty"">Niciun mesaj azi</div>`;
+  if (forceScroll || nearBottom) list.scrollTop = list.scrollHeight;
+}
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById(""chatPanel"").classList.toggle(""open"", chatOpen);
+  if (chatOpen) {
+    if (!chatMe) chatShowPicker();
+    chatRender(true);
+    chatPoll(true);
+  } else {
+    document.getElementById(""chatInput"").blur();
+    chatRender();
+  }
+}
+
+function chatShowPicker() {
+  const pick = document.getElementById(""chatPick"");
+  pick.innerHTML = `<div class=""chat-pick-title"">Cum te cheamă?</div>
+    <input id=""chatNameInput"" class=""chat-name-input"" type=""text"" maxlength=""30"" autocomplete=""off""
+           placeholder=""Scrie numele tău"" value=""${escape(chatMe)}""
+           onkeydown=""if(event.key==='Enter'){chatSaveName();}"">
+    <button type=""button"" class=""chat-name-go"" onclick=""chatSaveName()"">Începe chatul</button>`;
+  pick.style.display = ""flex"";
+  setTimeout(() => { const i = document.getElementById(""chatNameInput""); if (i) i.focus(); }, 80);
+}
+
+function chatSaveName() {
+  const v = document.getElementById(""chatNameInput"").value.trim().slice(0, 30);
+  if (!v) return;
+  chatMe = v;
+  lsSet(""ayt_chat_me"", chatMe);   // rămâne salvat pe acest telefon
+  document.getElementById(""chatPick"").style.display = ""none"";
+  chatRender(true);
+}
+
+async function chatSend() {
+  const inp = document.getElementById(""chatInput"");
+  const text = inp.value.trim();
+  if (!text) return;
+  if (!chatMe) { chatShowPicker(); return; }
+  const btn = document.getElementById(""chatSendBtn"");
+  btn.disabled = true;
+  try {
+    const d = await chatCall({ action: ""chatSend"", sender: chatMe, text: text });
+    if (d.status === ""success"") {
+      inp.value = """";
+      await chatPoll(true);
+      chatRender(true);
+    } else {
+      showToast(""⚠️ "" + (d.message || ""Eroare la trimitere""), 3000);
+    }
+  } catch (e) {
+    showToast(""❌ Eroare de rețea"", 3000);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function chatLoop() {
+  chatPoll().finally(() => setTimeout(chatLoop, chatOpen ? CHAT_FAST : CHAT_SLOW));
+}
+document.addEventListener(""visibilitychange"", () => { if (!document.hidden) chatPoll(); });
+chatRender();
+chatLoop();
+/* ===== SFÂRȘIT CHAT ===== */
+</script>"  
 </body>
 </html>
