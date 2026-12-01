@@ -4,90 +4,588 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Foaie de parcurs – AYT</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-  :root { --ink:#16202e; --line:#9aa5b4; --gold:#a8841c; --ok:#0f8a5f; --bad:#b42318; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:#d9dee6; color:var(--ink); }
-  .bar { position:sticky; top:0; z-index:10; background:var(--ink); color:#fff; padding:8px 14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-  .bar label { font-size:13px; display:flex; align-items:center; gap:6px; }
-  .bar select, .bar input[type=date], .bar input[type=month] { padding:8px 10px; border-radius:8px; border:0; font-size:15px; }
-  .tabs { display:flex; gap:4px; }
-  .tab { padding:8px 14px; border-radius:8px; border:0; background:rgba(255,255,255,.12); color:#fff; font-weight:600; cursor:pointer; }
-  .tab.on { background:#fff; color:var(--ink); }
-  .btn { padding:9px 16px; border:0; border-radius:8px; background:var(--gold); color:#fff; font-weight:700; font-size:14px; cursor:pointer; }
-  .btn.ok { background:var(--ok); } .btn.ghost { background:#e8ecf2; color:var(--ink); } .btn.bad { background:var(--bad); }
-  .btn.sm { padding:5px 10px; font-size:12px; }
-  .sp { flex:1; }
-  .page { width:297mm; min-height:210mm; margin:16px auto; padding:10mm 11mm; background:#fff; box-shadow:0 4px 24px rgba(0,0,0,.18); }
-  .top { display:flex; align-items:center; gap:14px; border-bottom:3px solid var(--ink); padding-bottom:8px; }
-  .top img { width:54px; height:54px; border-radius:50%; object-fit:cover; }
-  .top h1 { margin:0; font-size:26px; flex:1; letter-spacing:.5px; }
-  .nr { text-align:right; font-size:12px; } .nr b { font-size:16px; }
-  .meta { display:grid; grid-template-columns:repeat(4,1fr); gap:8px 14px; margin:12px 0; }
-  .f { border-bottom:1px solid var(--line); padding-bottom:2px; }
-  .f span { display:block; font-size:10px; color:#5b6676; }
-  input.in { width:100%; border:0; background:transparent; font:600 13px inherit; font-family:inherit; color:var(--ink); padding:2px 0; outline:none; }
-  input.in:focus { background:#fff8dc; }
-  h3 { margin:14px 0 6px; font-size:13px; }
-  table { width:100%; border-collapse:collapse; font-size:12px; }
-  th { background:var(--ink); color:#fff; text-align:left; padding:6px 7px; border:1px solid var(--ink); font-weight:600; }
-  td { border:1px solid var(--line); padding:3px 6px; vertical-align:middle; height:32px; }
-  td.n { width:30px; text-align:center; font-weight:700; } td.cl { font-weight:600; }
-  tbody tr:nth-child(even) td { background:#f8f9fb; }
-  .tot { display:flex; flex-wrap:wrap; gap:8px 28px; margin-top:12px; padding:8px 10px; background:#eef1f5; border-radius:8px; font-size:13px; }
-  .tot b { font-size:15px; }
-  .sign { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:26px; font-size:12px; }
-  .sign div { border-top:1px solid var(--ink); padding-top:4px; text-align:center; }
-  .msg { text-align:center; padding:50px; color:#5b6676; }
-  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 20px; border-radius:30px; font-weight:600; font-size:14px; display:none; z-index:50; }
-  .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px; }
-  .filters select, .filters input { padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:14px; }
-  .scroll { overflow-x:auto; }
-  @page { size:A4 landscape; margin:0; }
-  @media print {
-    body { background:#fff; } .bar, .noprint, .toast { display:none !important; }
-    .page { margin:0; box-shadow:none; width:auto; min-height:0; } tr { break-inside:avoid; }
-    input.in { color:#000; } #vArh { display:none !important; }
+  :root {
+    --ink: #0f172a;
+    --ink-soft: #475569;
+    --surface: #ffffff;
+    --bg: #eef2f6;
+    --line: #cbd5e1;
+    --line-soft: #e2e8f0;
+    --gold: #b48a1e;
+    --gold-2: #d4a72c;
+    --gold-bg: rgba(180, 138, 30, 0.12);
+    --ok: #0f8a5f;
+    --bad: #c02626;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.16);
+    --r: 14px;
   }
-  @media (max-width:900px) { .page { width:auto; margin:0; padding:12px; } .meta { grid-template-columns:1fr 1fr; } }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding-bottom: 104px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top right, #e2e8f0 0%, var(--bg) 55%);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(15, 23, 42, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #fff;
+    padding: 10px 18px;
+  }
+
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    font-size: 15px;
+    color: #fff;
+    margin-right: 6px;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-2), var(--gold));
+    box-shadow: 0 0 12px rgba(212, 167, 44, 0.7);
+  }
+
+  .ctl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+
+  .ctl select,
+  .ctl input[type="date"],
+  .ctl input[type="month"] {
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .ctl select option {
+    background: #0f172a;
+    color: #fff;
+  }
+
+  .ctl select:focus,
+  .ctl input:focus {
+    border-color: var(--gold-2);
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .sp { flex: 1; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--gold-2), var(--gold));
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(180, 138, 30, 0.28);
+    transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+  }
+
+  .btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  .btn.ok {
+    background: linear-gradient(135deg, #109e6c, var(--ok));
+    box-shadow: 0 4px 12px rgba(15, 138, 95, 0.28);
+  }
+
+  .btn.bad {
+    background: linear-gradient(135deg, #dc2626, var(--bad));
+    box-shadow: 0 4px 10px rgba(192, 38, 38, 0.22);
+  }
+
+  .btn.ghost {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    box-shadow: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .btn.ghost-light {
+    background: #f1f5f9;
+    color: var(--ink);
+    box-shadow: none;
+    border: 1px solid var(--line-soft);
+  }
+
+  .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+
+  /* Document Sheet Container */
+  .page {
+    width: 297mm;
+    min-height: 210mm;
+    margin: 20px auto;
+    padding: 12mm 13mm;
+    background: var(--surface);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    animation: fadeIn 0.22s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 2.5px solid var(--ink);
+    padding-bottom: 10px;
+  }
+
+  .top img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 2px solid var(--gold-2);
+  }
+
+  .top h1 {
+    margin: 0;
+    font-size: 25px;
+    flex: 1;
+    letter-spacing: 0.6px;
+    font-weight: 800;
+  }
+
+  .nr {
+    text-align: right;
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: #f8fafc;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line-soft);
+  }
+
+  .nr b {
+    font-size: 15px;
+    color: var(--gold);
+  }
+
+  /* Meta Grid */
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px 14px;
+    margin: 14px 0 6px;
+  }
+
+  .f {
+    background: #f8fafc;
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    padding: 6px 10px;
+    transition: border-color 0.18s, background 0.18s;
+  }
+
+  .f:focus-within {
+    background: #fffdf5;
+    border-color: var(--gold-2);
+    box-shadow: 0 0 0 3px var(--gold-bg);
+  }
+
+  .f span {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--ink-soft);
+    margin-bottom: 2px;
+  }
+
+  input.in {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: 600 13px/1.35 inherit;
+    color: var(--ink);
+    padding: 1px 0;
+    outline: none;
+  }
+
+  input.in[readonly] {
+    color: var(--ink-soft);
+    cursor: default;
+  }
+
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 8px;
+  }
+
+  .sec-head h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--ink);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  th {
+    background: var(--ink);
+    color: #fff;
+    text-align: left;
+    padding: 8px 9px;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.2px;
+  }
+
+  td {
+    border-top: 1px solid var(--line-soft);
+    border-right: 1px solid var(--line-soft);
+    padding: 4px 8px;
+    vertical-align: middle;
+    height: 34px;
+  }
+
+  td:last-child, th:last-child { border-right: 0; }
+  td.n { width: 34px; text-align: center; font-weight: 800; color: var(--ink-soft); }
+  td.cl { font-weight: 700; }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
+  tbody tr:hover td { background: #fffdf5; }
+
+  tfoot td {
+    background: #f1f5f9 !important;
+    font-weight: 700;
+    border-top: 2px solid var(--line);
+  }
+
+  /* Summary KPI Strip */
+  .tot {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+
+  .kpi small {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  .kpi b {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .kpi.accent {
+    background: var(--gold-bg);
+    border-color: rgba(180, 138, 30, 0.3);
+  }
+
+  .kpi.accent b { color: var(--gold); }
+
+  .sign {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 28px;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  .sign div {
+    border-top: 1.5px solid var(--ink);
+    padding-top: 6px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .msg {
+    text-align: center;
+    padding: 54px 20px;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .filters select,
+  .filters input {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .scroll { overflow-x: auto; }
+
+  /* Floating Bottom Navigation Panel */
+  .bottom-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 20px;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: var(--shadow-lg);
+    max-width: calc(100vw - 24px);
+  }
+
+  .dock-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.18s ease;
+  }
+
+  .dock-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .dock-btn.on {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .dock-btn.scan-pill {
+    background: rgba(15, 138, 95, 0.2);
+    color: #6ee7b7;
+    border: 1px solid rgba(110, 231, 183, 0.28);
+  }
+
+  .dock-btn.save-pill {
+    background: linear-gradient(135deg, var(--gold-2), var(--gold));
+    color: #fff;
+  }
+
+  .dock-sep {
+    width: 1px;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.14);
+    margin: 0 2px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 13px;
+    box-shadow: var(--shadow-lg);
+    display: none;
+    z-index: 60;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+
+  @page { size: A4 landscape; margin: 0; }
+
+  @media print {
+    body { background: #fff; padding-bottom: 0; }
+    .topbar, .bottom-dock, .noprint, .toast { display: none !important; }
+    .page {
+      margin: 0;
+      box-shadow: none;
+      border: 0;
+      border-radius: 0;
+      width: auto;
+      min-height: 0;
+      padding: 8mm 10mm;
+    }
+    .f { background: transparent; border: 0; border-bottom: 1px solid #94a3b8; border-radius: 0; padding: 2px 0; }
+    .kpi { background: #f8fafc; }
+    tr { break-inside: avoid; }
+    input.in { color: #000; }
+    #vArh { display: none !important; }
+  }
+
+  @media (max-width: 980px) {
+    .page { width: auto; margin: 12px; padding: 14px; border-radius: 14px; }
+    .meta { grid-template-columns: 1fr 1fr; }
+    .tot { grid-template-columns: repeat(2, 1fr); }
+    .top { flex-wrap: wrap; }
+    .top h1 { font-size: 20px; }
+  }
+
+  @media (max-width: 600px) {
+    .meta { grid-template-columns: 1fr; }
+    .dock-btn span.lbl { display: none; }
+    .dock-btn { padding: 10px 12px; font-size: 15px; }
+  }
 </style>
 </head>
 <body>
-<div class="bar">
-  <div class="tabs">
-    <button class="tab on" id="tNew" onclick="showTab('New')">Foaie nouă</button>
-    <button class="tab" id="tArh" onclick="showTab('Arh')">Arhivă</button>
+
+<!-- Top Bar -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-dot"></span>AYT PARCURS</div>
+
+    <span id="newCtl" style="display:contents">
+      <label class="ctl">Șofer <select id="sofer"></select></label>
+      <button class="btn ghost sm" onclick="addSofer()">+ Șofer</button>
+      <label class="ctl">Cursă <select id="sel"></select></label>
+      <label class="ctl">Data <input type="date" id="dt"></label>
+    </span>
+
+    <span class="sp"></span>
+
+    <button class="btn ghost sm" onclick="window.print()">🖨 Printează / PDF</button>
+    <button class="btn ok sm" id="saveBtnTop" onclick="saveFoaie()">💾 Salvează</button>
   </div>
-  <span id="newCtl" style="display:contents">
-    <label>Șofer <select id="sofer"></select></label>
-    <button class="btn ghost sm" onclick="addSofer()">+ Șofer</button>
-    <label>Cursă <select id="sel"></select></label>
-    <label>Data <input type="date" id="dt"></label>
-  </span>
-  <span class="sp"></span>
-  <button class="btn ghost sm" onclick="window.print()">🖨 Printează / PDF</button>
-  <button class="btn ok" id="saveBtn" onclick="saveFoaie()">💾 Salvează în Sheet</button>
-</div>
+</header>
 
-<div id="vNew"><div class="page" id="page"><div class="msg">Se încarcă datele...</div></div></div>
+<!-- Main Views -->
+<main id="vNew">
+  <div class="page" id="page">
+    <div class="msg">Se încarcă datele...</div>
+  </div>
+</main>
 
-<div id="vArh" style="display:none">
+<section id="vArh" style="display:none">
   <div class="page">
-    <h2 style="margin:0 0 10px">Arhivă foi de parcurs</h2>
-    <div class="filters">
-      <input type="month" id="fLuna"><select id="fSofer"><option value="">Toți șoferii</option></select>
-      <button class="btn" onclick="loadArh()">Caută</button>
-      <button class="btn ghost" onclick="exportCsv()">⬇ CSV</button>
+    <div class="sec-head" style="margin-top:0">
+      <h2 style="margin:0;font-size:20px;font-weight:800">Arhivă foi de parcurs</h2>
     </div>
-    <div class="scroll"><div id="arh"><div class="msg">Alege luna și apasă Caută.</div></div></div>
+    <div class="filters">
+      <input type="month" id="fLuna">
+      <select id="fSofer"><option value="">Toți șoferii</option></select>
+      <button class="btn sm" onclick="loadArh()">🔍 Caută</button>
+      <button class="btn ghost-light sm" onclick="exportCsv()">⬇ Export CSV</button>
+    </div>
+    <div class="scroll">
+      <div id="arh"><div class="msg">Alege luna și apasă Caută.</div></div>
+    </div>
   </div>
-</div>
+</section>
+
+<!-- Floating Bottom Navigation Dock -->
+<nav class="bottom-dock" aria-label="Navigare rapidă">
+  <button class="dock-btn on" id="dockNew" onclick="showTab('New')">
+    <span>📄</span><span class="lbl">Foaie nouă</span>
+  </button>
+  <button class="dock-btn" id="dockArh" onclick="showTab('Arh')">
+    <span>🗂</span><span class="lbl">Arhivă</span>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn scan-pill" onclick="triggerBonScan()">
+    <span>📷</span><span class="lbl">Scan Bon</span>
+  </button>
+  <button class="dock-btn save-pill" id="dockSave" onclick="saveFoaie()">
+    <span>💾</span><span class="lbl">Salvează</span>
+  </button>
+</nav>
+
 <div class="toast" id="toast"></div>
 
 <script>
-// 1) Același API ca la AYT Livrare (curse și clienți)
 const API_URL = "https://script.google.com/macros/s/AKfycbw1scAQgfp-AZ8ExrB2T_OHovF7ncvqgEzCQncCJMiYe1a-keLZ33NSYNhqmFG2T5GWpA/exec";
-// 2) URL-ul Web App al Google Sheet-ului NOU (foaie-de-parcurs-Code.gs) – lipește-l aici:
 const SHEET_URL = "PUNE_AICI_URL_WEB_APP";
 
 const $ = id => document.getElementById(id);
@@ -95,147 +593,356 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt
 const norm = v => String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
 const fmtD = v => { const p = String(v).slice(0,10).split("-"); return p.length === 3 ? p[2]+"."+p[1]+"."+p[0] : v; };
 const f2 = n => (Math.round(n * 100) / 100).toLocaleString("ro-RO");
+
 let courses = [], soferi = [], locs = {}, model = null, arhList = [];
 
-function toast(m, ms = 2500) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(t._h); if (ms) t._h = setTimeout(() => t.style.display = "none", ms); }
+function toast(m, ms = 2500) {
+  const t = $("toast");
+  t.textContent = m;
+  t.style.display = "block";
+  clearTimeout(t._h);
+  if (ms) t._h = setTimeout(() => t.style.display = "none", ms);
+}
+
 async function sheet(p) {
   if (SHEET_URL.indexOf("http") !== 0) throw new Error("Setează SHEET_URL în fișier");
-  const r = await fetch(SHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p) });
+  const r = await fetch(SHEET_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(p)
+  });
   const d = await r.json();
   if (d.status !== "success") throw new Error(d.message || "Eroare");
   return d;
 }
 
 function showTab(t) {
-  $("vNew").style.display = t === "New" ? "" : "none";
-  $("vArh").style.display = t === "Arh" ? "" : "none";
-  $("newCtl").style.display = t === "New" ? "contents" : "none";
-  $("saveBtn").style.display = t === "New" ? "" : "none";
-  $("tNew").classList.toggle("on", t === "New"); $("tArh").classList.toggle("on", t === "Arh");
-  if (t === "Arh" && !$("fLuna").value) { $("fLuna").value = $("dt").value.slice(0, 7); loadArh(); }
+  const isNew = t === "New";
+  $("vNew").style.display = isNew ? "" : "none";
+  $("vArh").style.display = isNew ? "none" : "";
+  $("newCtl").style.display = isNew ? "contents" : "none";
+  $("saveBtnTop").style.display = isNew ? "" : "none";
+  $("dockSave").style.display = isNew ? "" : "none";
+
+  $("dockNew").classList.toggle("on", isNew);
+  $("dockArh").classList.toggle("on", !isNew);
+
+  if (!isNew && !$("fLuna").value) {
+    $("fLuna").value = $("dt").value.slice(0, 7);
+    loadArh();
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function triggerBonScan() {
+  if ($("vNew").style.display === "none") {
+    showTab("New");
+    setTimeout(() => { const inp = $("bonIn"); if (inp) inp.click(); }, 120);
+  } else {
+    const inp = $("bonIn");
+    if (inp) inp.click();
+  }
 }
 
 async function init() {
   $("dt").value = new Date().toISOString().slice(0, 10);
   try {
     const d = await (await fetch(API_URL)).json();
-    courses = d.courses || []; locs = d.allLocations || {};
+    courses = d.courses || [];
+    locs = d.allLocations || {};
     $("sel").innerHTML = courses.map((c, i) => `<option value="${i}">${esc(c.name)} (${c.customers.length})</option>`).join("");
-  } catch (e) { $("page").innerHTML = `<div class="msg">Eroare de conexiune la lista de curse.</div>`; return; }
+  } catch (e) {
+    $("page").innerHTML = `<div class="msg">Eroare de conexiune la lista de curse.</div>`;
+    return;
+  }
   await loadSoferi();
   fromCourse();
 }
+
 async function loadSoferi(keep) {
-  try { soferi = (await sheet({ action: "soferi" })).soferi; } catch (e) { soferi = []; toast("⚠️ " + e.message, 4000); }
-  $("sofer").innerHTML = soferi.length ? soferi.map(s => `<option>${esc(s.nume)}</option>`).join("") : `<option value="">— fără șoferi —</option>`;
+  try {
+    soferi = (await sheet({ action: "soferi" })).soferi;
+  } catch (e) {
+    soferi = [];
+    toast("⚠️ " + e.message, 4000);
+  }
+  $("sofer").innerHTML = soferi.length
+    ? soferi.map(s => `<option>${esc(s.nume)}</option>`).join("")
+    : `<option value="">— fără șoferi —</option>`;
   if (keep) $("sofer").value = keep;
   $("fSofer").innerHTML = `<option value="">Toți șoferii</option>` + soferi.map(s => `<option>${esc(s.nume)}</option>`).join("");
 }
+
 async function addSofer() {
-  const n = (prompt("Numele șoferului:") || "").trim(); if (!n) return;
-  try { await sheet({ action: "addSofer", nume: n }); await loadSoferi(n); fromCourse(); toast("✅ Șofer adăugat"); }
-  catch (e) { toast("❌ " + e.message, 4000); }
+  const n = (prompt("Numele șoferului:") || "").trim();
+  if (!n) return;
+  try {
+    await sheet({ action: "addSofer", nume: n });
+    await loadSoferi(n);
+    fromCourse();
+    toast("✅ Șofer adăugat");
+  } catch (e) {
+    toast("❌ " + e.message, 4000);
+  }
 }
+
 $("sel").onchange = $("sofer").onchange = $("dt").onchange = () => fromCourse();
 
-function addr(cu) { const l = cu.location || locs[norm(cu.name)] || {}; return l.address || (l.lat && l.lng ? l.lat + ", " + l.lng : ""); }
+function addr(cu) {
+  const l = cu.location || locs[norm(cu.name)] || {};
+  return l.address || (l.lat && l.lng ? l.lat + ", " + l.lng : "");
+}
 
 async function fromCourse() {
-  const c = courses[$("sel").value]; if (!c) return;
+  const c = courses[$("sel").value];
+  if (!c) return;
   const data = $("dt").value, sofer = $("sofer").value;
-  if (!sofer) { $("page").innerHTML = `<div class="msg">Nu există șoferi. Adaugă-i în tabul SOFERI din Sheet sau cu butonul „+ Șofer”.</div>`; return; }
+  if (!sofer) {
+    $("page").innerHTML = `<div class="msg">Nu există șoferi. Adaugă-i în tabul SOFERI din Sheet sau cu butonul „+ Șofer”.</div>`;
+    return;
+  }
   const sf = soferi.find(x => x.nume === sofer) || {};
-  model = { id: data + "_" + norm(sofer).replace(/\s/g, "-") + "_" + norm(c.name).replace(/\s/g, "-"), sofer, cursa: c.name, data, scop: "Livrare marfă la clienți", marca: sf.marca || "", nr_auto: sf.nr_auto || "", norma: sf.norma || "", km_start: "",
-    loc_plecare: "", ora_plecare: "", ora_sosire: "", km_sosire: "", observatii: "", nr: "", fuel: [],
-    stops: c.customers.map(cu => ({ client: cu.name, adresa: addr(cu), ora_sosire: "", ora_plecare: "", observatii: "" })) };
+  model = {
+    id: data + "_" + norm(sofer).replace(/\s/g, "-") + "_" + norm(c.name).replace(/\s/g, "-"),
+    sofer, cursa: c.name, data, scop: "Livrare marfă la clienți",
+    marca: sf.marca || "", nr_auto: sf.nr_auto || "", norma: sf.norma || "",
+    km_start: "", loc_plecare: "", ora_plecare: "", ora_sosire: "", km_sosire: "",
+    observatii: "", nr: "", fuel: [],
+    stops: c.customers.map(cu => ({ client: cu.name, adresa: addr(cu), ora_sosire: "", ora_plecare: "", observatii: "" }))
+  };
   build();
-  try { // dacă foaia există deja în Sheet o încarcăm; altfel preluăm date din ultima foaie a șoferului
+  try {
     const ex = await sheet({ action: "get", id: model.id });
     openModel(ex.foaie);
   } catch (e) {
     try {
       const l = (await sheet({ action: "lastFor", sofer })).last;
-      if (l) { Object.assign(model, { marca: model.marca || l.marca, nr_auto: model.nr_auto || l.nr_auto, norma: model.norma || l.norma, km_start: l.km_sosire, loc_plecare: l.loc_plecare }); build(); }
-    } catch (e2) { /* Sheet neconfigurat sau fără istoric */ }
+      if (l) {
+        Object.assign(model, {
+          marca: model.marca || l.marca,
+          nr_auto: model.nr_auto || l.nr_auto,
+          norma: model.norma || l.norma,
+          km_start: l.km_sosire,
+          loc_plecare: l.loc_plecare
+        });
+        build();
+      }
+    } catch (e2) {}
   }
 }
 
 function openModel(f) {
-  model = Object.assign({}, f, { stops: (f.stops || []).map(s => ({ client: s.client, adresa: s.adresa, ora_sosire: s.ora_sosire, ora_plecare: s.ora_plecare, observatii: s.observatii })), fuel: f.fuel || [] });
+  model = Object.assign({}, f, {
+    stops: (f.stops || []).map(s => ({
+      client: s.client, adresa: s.adresa,
+      ora_sosire: s.ora_sosire, ora_plecare: s.ora_plecare, observatii: s.observatii
+    })),
+    fuel: f.fuel || []
+  });
   build();
 }
 
 function fuelRow(x = {}) {
-  return `<tr><td><input class="in fs" value="${esc(x.statie)}" placeholder="Stație"></td><td><input class="in fb" value="${esc(x.nr_bon)}" placeholder="Nr. bon"></td>
+  return `<tr>
+    <td><input class="in fs" value="${esc(x.statie)}" placeholder="Stație"></td>
+    <td><input class="in fb" value="${esc(x.nr_bon)}" placeholder="Nr. bon"></td>
     <td><input class="in fk" type="number" inputmode="decimal" value="${esc(x.km)}"></td>
     <td><input class="in fl" type="number" step="0.01" inputmode="decimal" value="${esc(x.litri)}"></td>
     <td><input class="in fp" type="number" step="0.01" inputmode="decimal" value="${esc(x.pret_l)}"></td>
-    <td class="ft" style="text-align:right;font-weight:600">${x.total ? f2(x.total) : ""}</td>
-    <td class="noprint" style="width:36px"><button class="btn bad sm" onclick="this.closest('tr').remove();calc()">✕</button></td></tr>`;
+    <td class="ft" style="text-align:right;font-weight:700">${x.total ? f2(x.total) : ""}</td>
+    <td class="noprint" style="width:38px;text-align:center"><button class="btn bad sm" onclick="this.closest('tr').remove();calc()">✕</button></td>
+  </tr>`;
 }
-function resizeImg(file, max = 1600) {
+
+function prepareCanvasForOcr(file, max = 1800) {
   return new Promise((res, rej) => {
     const img = new Image(), u = URL.createObjectURL(file);
     img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-      res(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      const ctx = c.getContext("2d");
+      ctx.filter = "grayscale(100%) contrast(145%)";
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      res(c);
     };
     img.onerror = () => rej(new Error("Imaginea nu poate fi citită"));
     img.src = u;
   });
 }
+
+function parseNumRo(s) {
+  if (!s) return null;
+  const n = parseFloat(String(s).replace(/\s+/g, "").replace(",", "."));
+  return isNaN(n) ? null : n;
+}
+
+function parseReceiptText(rawText) {
+  const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const full = rawText.replace(/\s+/g, " ");
+
+  const stations = ["OMV", "PETROM", "ROMPETROL", "MOL", "SOKAR", "LUKOIL", "GAZPROM", "AUCHAN", "CARREFOUR", "KAUFLAND"];
+  let statie = "";
+  for (const st of stations) {
+    if (new RegExp("\\b" + st + "\\b", "i").test(full)) { statie = st; break; }
+  }
+  if (!statie && lines.length) statie = lines[0].slice(0, 30);
+
+  let nr_bon = "";
+  const bonMatch = full.match(/(?:bon(?:\s*fiscal)?|nr\.?\s*bon|bf\s*nr\.?)\s*[:#-]?\s*([A-Z0-9/-]{2,15})/i);
+  if (bonMatch) nr_bon = bonMatch[1];
+
+  let data = "";
+  const dMatch = full.match(/\b(\d{2})[./-](\d{2})[./-](\d{4})\b/);
+  if (dMatch) data = `${dMatch[3]}-${dMatch[2]}-${dMatch[1]}`;
+
+  let litri = null, pret_l = null, total = null;
+
+  const prodLine = lines.find(l => /(?:motorina|benzina|diesel|gpl|litri|\bL\b)/i.test(l) && /\d+[.,]\d+/.test(l));
+  if (prodLine) {
+    const nums = [...prodLine.matchAll(/(\d+[.,]\d{1,3})/g)].map(m => parseNumRo(m[1])).filter(n => n > 0);
+    if (nums.length >= 2) { litri = nums[0]; pret_l = nums[1]; }
+    else if (nums.length === 1) { litri = nums[0]; }
+  }
+
+  if (!litri) {
+    const lMatch = full.match(/(\d+[.,]\d{1,3})\s*(?:l|litri|ltr)\b/i);
+    if (lMatch) litri = parseNumRo(lMatch[1]);
+  }
+
+  if (!pret_l) {
+    const pMatch = full.match(/(?:pret(?:\s*\/?\s*l)?|lei\/l|ron\/l)\s*[:=]?\s*(\d+[.,]\d{2,3})/i);
+    if (pMatch) pret_l = parseNumRo(pMatch[1]);
+  }
+
+  const totalCandidates = [];
+  for (const l of lines) {
+    if (/\b(?:total|achitat|plata|numerar|card|lei|ron)\b/i.test(l) && !/tva|scutit|0\.00/i.test(l)) {
+      const m = [...l.matchAll(/(\d+[.,]\d{2})\b/g)];
+      if (m.length) totalCandidates.push(parseNumRo(m[m.length - 1][1]));
+    }
+  }
+  if (totalCandidates.length) total = Math.max(...totalCandidates);
+
+  return { statie, nr_bon, data, litri, pret_l, total };
+}
+
 async function scanBon(inp) {
   const file = inp.files[0]; inp.value = ""; if (!file) return;
-  toast("⏳ Se citește bonul...", 0);
+  toast("⏳ Se citește bonul gratuit (OCR)...", 0);
   try {
-    const d = await sheet({ action: "ocr", image: await resizeImg(file), mime: "image/jpeg" }), b = d.bon || {};
+    const canvas = await prepareCanvasForOcr(file);
+    const res = await Tesseract.recognize(canvas, "ron+eng", {
+      logger: m => {
+        if (m.status === "recognizing text" && typeof m.progress === "number") {
+          toast(`⏳ OCR: ${Math.round(m.progress * 100)}%`, 0);
+        }
+      }
+    });
+    const b = parseReceiptText(res.data.text || "");
     let l = parseFloat(b.litri), p = parseFloat(b.pret_l), t = parseFloat(b.total);
-    if (!p && l && t) p = Math.round(t / l * 100) / 100;
-    if (!l && p && t) l = Math.round(t / p * 100) / 100;
-    $("fuel").insertAdjacentHTML("beforeend", fuelRow({ statie: b.statie || "", nr_bon: b.nr_bon || "", litri: l || "", pret_l: p || "" }));
+    if (!p && l && t) p = Math.round((t / l) * 100) / 100;
+    if (!l && p && t) l = Math.round((t / p) * 100) / 100;
+    if (!t && l && p) t = Math.round((l * p) * 100) / 100;
+
+    $("fuel").insertAdjacentHTML("beforeend", fuelRow({ statie: b.statie || "", nr_bon: b.nr_bon || "", litri: l || "", pret_l: p || "", total: t || "" }));
     bind(); calc();
+
     const w = [];
     if (!l || !p) w.push("completează câmpurile lipsă");
-    if (l && p && t && Math.abs(l * p - t) > Math.max(0.5, t * 0.02)) w.push("totalul nu se potrivește cu litri × preț");
+    if (l && p && t && Math.abs(l * p - t) > Math.max(0.5, t * 0.03)) w.push("totalul nu se potrivește cu litri × preț");
     if (b.data && b.data !== model.data) w.push("data bonului (" + fmtD(b.data) + ") diferă de data foii");
     w.push("completează km bord");
-    toast("⚠️ Verifică: " + w.join("; "), 7000);
-  } catch (e) { toast("❌ " + e.message, 5000); }
+    toast("⚠️ Verifică (OCR gratuit): " + w.join("; "), 7000);
+  } catch (e) {
+    toast("❌ " + (e.message || e), 5000);
+  }
 }
+
 function addFuel() { $("fuel").insertAdjacentHTML("beforeend", fuelRow()); bind(); }
 
 function build() {
-  const m = model, fi = (id, label, v, extra = "") => `<div class="f"><span>${label}</span><input class="in" id="${id}" value="${esc(v)}" ${extra}></div>`;
+  const m = model, fi = (id, label, v, extra = "") =>
+    `<div class="f"><span>${label}</span><input class="in" id="${id}" value="${esc(v)}" ${extra}></div>`;
+
   $("page").innerHTML = `
-    <div class="top"><img src="images.jpg" alt="" onerror="this.style.display='none'"><h1>FOAIE DE PARCURS</h1>
-      <div class="nr">Nr. foaie<br><b>${esc(m.nr || "(se atribuie la salvare)")}</b><br>Cursă: ${esc(m.cursa || "")}</div></div>
+    <div class="top">
+      <img src="images.jpg" alt="" onerror="this.style.display='none'">
+      <h1>FOAIE DE PARCURS</h1>
+      <div class="nr">Nr. foaie<br><b>${esc(m.nr || "(la salvare)")}</b><br>Cursă: ${esc(m.cursa || "")}</div>
+    </div>
+
     <div class="meta">
       <div class="f"><span>Șofer</span><input class="in" value="${esc(m.sofer)}" readonly></div>
       <div class="f"><span>Data</span><input class="in" value="${fmtD(m.data)}" readonly></div>
-      ${fi("mk", "Autovehicul (marcă)", m.marca)}${fi("pl", "Nr. înmatriculare", m.nr_auto)}
+      ${fi("mk", "Autovehicul (marcă)", m.marca)}
+      ${fi("pl", "Nr. înmatriculare", m.nr_auto)}
       ${fi("lp", "Loc plecare", m.loc_plecare)}
-      ${fi("op", "Ora plecare", m.ora_plecare, 'type="time"')}${fi("os", "Ora sosire", m.ora_sosire, 'type="time"')}
+      ${fi("op", "Ora plecare", m.ora_plecare, 'type="time"')}
+      ${fi("os", "Ora sosire", m.ora_sosire, 'type="time"')}
       ${fi("sc", "Scopul deplasării", m.scop)}
-      ${fi("k1", "Km la plecare", m.km_start, 'type="number" inputmode="decimal"')}${fi("k2", "Km la sosire", m.km_sosire, 'type="number" inputmode="decimal"')}
+      ${fi("k1", "Km la plecare", m.km_start, 'type="number" inputmode="decimal"')}
+      ${fi("k2", "Km la sosire", m.km_sosire, 'type="number" inputmode="decimal"')}
       ${fi("nm", "Normă consum (l/100 km)", m.norma, 'type="number" step="0.1" inputmode="decimal"')}
       ${fi("ob", "Observații generale", m.observatii)}
     </div>
-    <h3>Itinerar și puncte de livrare</h3>
-    <table><thead><tr><th>Nr.</th><th>Client</th><th>Adresă</th><th style="width:80px">Sosire</th><th style="width:80px">Plecare</th><th style="width:160px">Observații</th></tr></thead>
-      <tbody id="stops">${m.stops.map((s, i) => `<tr data-c="${esc(s.client)}" data-a="${esc(s.adresa)}"><td class="n">${i + 1}</td><td class="cl">${esc(s.client)}</td><td>${esc(s.adresa)}</td>
-        <td><input class="in t1" type="time" value="${esc(s.ora_sosire)}"></td><td><input class="in t2" type="time" value="${esc(s.ora_plecare)}"></td><td><input class="in ob" value="${esc(s.observatii)}"></td></tr>`).join("")}</tbody></table>
-    <h3>Alimentări combustibil <button class="btn sm noprint" onclick="addFuel()">+ Adaugă alimentare</button> <button class="btn ok sm noprint" onclick="document.getElementById('bonIn').click()">📷 Scanează bon</button><input type="file" id="bonIn" accept="image/*" hidden onchange="scanBon(this)"></h3>
-    <table><thead><tr><th>Stație</th><th>Nr. bon</th><th style="width:90px">Km bord</th><th style="width:90px">Litri</th><th style="width:100px">Preț/L</th><th style="width:100px">Total lei</th><th class="noprint"></th></tr></thead>
-      <tbody id="fuel">${m.fuel.map(fuelRow).join("")}</tbody></table>
-    <div class="tot">
-      <div>Clienți: <b>${m.stops.length}</b></div><div>Km parcurși: <b id="tk">—</b></div>
-      <div>Consum normat: <b id="cn">—</b> L</div><div>Litri alimentați: <b id="tl">—</b></div>
-      <div>Total combustibil: <b id="ts">—</b> lei</div><div>Consum real: <b id="cr">—</b> l/100 km</div>
+
+    <div class="sec-head">
+      <h3>Itinerar și puncte de livrare</h3>
     </div>
-    <div class="sign"><div>Șofer</div><div>Dispecer / Responsabil transport</div><div>Verificat</div></div>`;
-  bind(); calc();
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Nr.</th><th>Client</th><th>Adresă</th><th style="width:86px">Sosire</th><th style="width:86px">Plecare</th><th style="width:170px">Observații</th></tr>
+        </thead>
+        <tbody id="stops">
+          ${m.stops.map((s, i) => `
+            <tr data-c="${esc(s.client)}" data-a="${esc(s.adresa)}">
+              <td class="n">${i + 1}</td>
+              <td class="cl">${esc(s.client)}</td>
+              <td>${esc(s.adresa)}</td>
+              <td><input class="in t1" type="time" value="${esc(s.ora_sosire)}"></td>
+              <td><input class="in t2" type="time" value="${esc(s.ora_plecare)}"></td>
+              <td><input class="in ob" value="${esc(s.observatii)}"></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-head">
+      <h3>Alimentări combustibil</h3>
+      <button class="btn ghost-light sm noprint" onclick="addFuel()">+ Adaugă linie</button>
+      <button class="btn ok sm noprint" onclick="document.getElementById('bonIn').click()">📷 Scanează bon</button>
+      <input type="file" id="bonIn" accept="image/*" hidden onchange="scanBon(this)">
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Stație</th><th>Nr. bon</th><th style="width:92px">Km bord</th><th style="width:92px">Litri</th><th style="width:100px">Preț/L</th><th style="width:105px">Total lei</th><th class="noprint"></th></tr>
+        </thead>
+        <tbody id="fuel">${m.fuel.map(fuelRow).join("")}</tbody>
+      </table>
+    </div>
+
+    <div class="tot">
+      <div class="kpi"><small>Clienți</small><b>${m.stops.length}</b></div>
+      <div class="kpi"><small>Km parcurși</small><b id="tk">—</b></div>
+      <div class="kpi"><small>Consum normat</small><b id="cn">—</b></div>
+      <div class="kpi"><small>Litri alimentați</small><b id="tl">—</b></div>
+      <div class="kpi accent"><small>Total combustibil</small><b id="ts">—</b></div>
+      <div class="kpi"><small>Consum real</small><b id="cr">—</b></div>
+    </div>
+
+    <div class="sign">
+      <div>Șofer</div>
+      <div>Dispecer / Responsabil transport</div>
+      <div>Verificat</div>
+    </div>
+  `;
+  bind();
+  calc();
 }
 
 function bind() { document.querySelectorAll("#page input.in").forEach(i => i.oninput = calc); }
@@ -245,13 +952,15 @@ function calc() {
   let L = 0, S = 0;
   document.querySelectorAll("#fuel tr").forEach(tr => {
     const l = parseFloat(tr.querySelector(".fl").value) || 0, p = parseFloat(tr.querySelector(".fp").value) || 0;
-    L += l; S += l * p; tr.querySelector(".ft").textContent = l && p ? f2(l * p) : "";
+    L += l; S += l * p;
+    tr.querySelector(".ft").textContent = l && p ? f2(l * p) : "";
   });
   const ok = !isNaN(km) && km >= 0;
   $("tk").textContent = ok ? f2(km) : "—";
-  $("cn").textContent = ok && g("nm") ? f2(km * g("nm") / 100) : "—";
-  $("tl").textContent = L ? f2(L) : "—"; $("ts").textContent = S ? f2(S) : "—";
-  $("cr").textContent = ok && km > 0 && L ? f2(L / km * 100) : "—";
+  $("cn").textContent = ok && g("nm") ? f2(km * g("nm") / 100) + " L" : "—";
+  $("tl").textContent = L ? f2(L) + " L" : "—";
+  $("ts").textContent = S ? f2(S) + " lei" : "—";
+  $("cr").textContent = ok && km > 0 && L ? f2(L / km * 100) + " L/100" : "—";
 }
 
 function collect() {
@@ -259,27 +968,50 @@ function collect() {
   const km = !isNaN(k1) && !isNaN(k2) ? k2 - k1 : "";
   const fuel = [...document.querySelectorAll("#fuel tr")].map(tr => {
     const l = parseFloat(tr.querySelector(".fl").value), p = parseFloat(tr.querySelector(".fp").value);
-    return { statie: tr.querySelector(".fs").value, nr_bon: tr.querySelector(".fb").value, km: tr.querySelector(".fk").value, litri: l, pret_l: p, total: l && p ? Math.round(l * p * 100) / 100 : "" };
+    return {
+      statie: tr.querySelector(".fs").value,
+      nr_bon: tr.querySelector(".fb").value,
+      km: tr.querySelector(".fk").value,
+      litri: l,
+      pret_l: p,
+      total: l && p ? Math.round(l * p * 100) / 100 : ""
+    };
   }).filter(x => x.litri);
-  return { id: model.id, data: model.data, sofer: model.sofer, cursa: model.cursa, marca: g("mk"), nr_auto: g("pl"), loc_plecare: g("lp"), ora_plecare: g("op"), ora_sosire: g("os"),
-    km_start: k1, km_sosire: k2, km_total: km, norma: nm, consum_normat: km !== "" && nm ? Math.round(km * nm) / 100 : "",
-    litri: fuel.reduce((a, x) => a + x.litri, 0), suma: Math.round(fuel.reduce((a, x) => a + (x.total || 0), 0) * 100) / 100,
+
+  return {
+    id: model.id, data: model.data, sofer: model.sofer, cursa: model.cursa,
+    marca: g("mk"), nr_auto: g("pl"), loc_plecare: g("lp"),
+    ora_plecare: g("op"), ora_sosire: g("os"),
+    km_start: k1, km_sosire: k2, km_total: km, norma: nm,
+    consum_normat: km !== "" && nm ? Math.round(km * nm) / 100 : "",
+    litri: fuel.reduce((a, x) => a + x.litri, 0),
+    suma: Math.round(fuel.reduce((a, x) => a + (x.total || 0), 0) * 100) / 100,
     scop: g("sc"), observatii: g("ob"),
-    stops: [...document.querySelectorAll("#stops tr")].map(tr => ({ client: tr.dataset.c, adresa: tr.dataset.a, ora_sosire: tr.querySelector(".t1").value, ora_plecare: tr.querySelector(".t2").value, observatii: tr.querySelector(".ob").value })),
-    fuel };
+    stops: [...document.querySelectorAll("#stops tr")].map(tr => ({
+      client: tr.dataset.c, adresa: tr.dataset.a,
+      ora_sosire: tr.querySelector(".t1").value,
+      ora_plecare: tr.querySelector(".t2").value,
+      observatii: tr.querySelector(".ob").value
+    })),
+    fuel
+  };
 }
 
 async function saveFoaie() {
   const f = collect();
   if (!f.nr_auto) { toast("⚠️ Completează nr. înmatriculare"); return; }
   if (f.km_total !== "" && f.km_total < 0) { toast("⚠️ Km la sosire e mai mic decât la plecare"); return; }
-  $("saveBtn").disabled = true; toast("⏳ Se salvează...", 0);
+  $("saveBtnTop").disabled = $("dockSave").disabled = true;
+  toast("⏳ Se salvează...", 0);
   try {
     const r = await sheet({ action: "save", foaie: f });
-    model.nr = r.nr; document.querySelector(".nr b").textContent = r.nr;
+    model.nr = r.nr;
+    document.querySelector(".nr b").textContent = r.nr;
     toast("✅ Salvat în Sheet: " + r.nr);
-  } catch (e) { toast("❌ " + e.message, 4000); }
-  $("saveBtn").disabled = false;
+  } catch (e) {
+    toast("❌ " + e.message, 4000);
+  }
+  $("saveBtnTop").disabled = $("dockSave").disabled = false;
 }
 
 async function loadArh() {
@@ -288,22 +1020,67 @@ async function loadArh() {
     arhList = (await sheet({ action: "list", luna: $("fLuna").value, sofer: $("fSofer").value })).foi;
     if (!arhList.length) { $("arh").innerHTML = `<div class="msg">Nicio foaie în această perioadă.</div>`; return; }
     const sum = k => arhList.reduce((a, r) => a + (Number(r[k]) || 0), 0);
-    $("arh").innerHTML = `<table><thead><tr><th>Nr.</th><th>Data</th><th>Șofer</th><th>Auto</th><th>Km</th><th>Litri</th><th>Lei</th><th>l/100 km</th><th>Clienți</th><th></th></tr></thead><tbody>` +
-      arhList.map((r, i) => { const km = Number(r.km_total), l = Number(r.litri);
-        return `<tr><td>${esc(r.nr)}</td><td>${fmtD(r.data)}</td><td>${esc(r.sofer)}<br><small>${esc(r.cursa || "")}</small></td><td>${esc(r.nr_auto)}</td><td>${r.km_total === "" ? "" : f2(km)}</td><td>${l ? f2(l) : ""}</td><td>${Number(r.suma) ? f2(Number(r.suma)) : ""}</td><td>${km > 0 && l ? f2(l / km * 100) : ""}</td><td>${r.nr_clienti}</td>
-        <td style="white-space:nowrap"><button class="btn sm" onclick="openArh(${i})">Deschide</button> <button class="btn bad sm" onclick="delArh(${i})">Șterge</button></td></tr>`; }).join("") +
-      `</tbody><tfoot><tr><td colspan="4"><b>TOTAL (${arhList.length} foi)</b></td><td><b>${f2(sum("km_total"))}</b></td><td><b>${f2(sum("litri"))}</b></td><td><b>${f2(sum("suma"))}</b></td><td><b>${sum("km_total") && sum("litri") ? f2(sum("litri") / sum("km_total") * 100) : ""}</b></td><td><b>${sum("nr_clienti")}</b></td><td></td></tr></tfoot></table>`;
-  } catch (e) { $("arh").innerHTML = `<div class="msg">❌ ${esc(e.message)}</div>`; }
+    $("arh").innerHTML = `
+      <table>
+        <thead>
+          <tr><th>Nr.</th><th>Data</th><th>Șofer</th><th>Auto</th><th>Km</th><th>Litri</th><th>Lei</th><th>l/100 km</th><th>Clienți</th><th></th></tr>
+        </thead>
+        <tbody>
+          ${arhList.map((r, i) => {
+            const km = Number(r.km_total), l = Number(r.litri);
+            return `<tr>
+              <td><b>${esc(r.nr)}</b></td>
+              <td>${fmtD(r.data)}</td>
+              <td>${esc(r.sofer)}<br><small style="color:var(--ink-soft)">${esc(r.cursa || "")}</small></td>
+              <td>${esc(r.nr_auto)}</td>
+              <td>${r.km_total === "" ? "" : f2(km)}</td>
+              <td>${l ? f2(l) : ""}</td>
+              <td>${Number(r.suma) ? f2(Number(r.suma)) : ""}</td>
+              <td>${km > 0 && l ? f2(l / km * 100) : ""}</td>
+              <td>${r.nr_clienti}</td>
+              <td style="white-space:nowrap">
+                <button class="btn sm" onclick="openArh(${i})">Deschide</button>
+                <button class="btn bad sm" onclick="delArh(${i})">Șterge</button>
+              </td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4"><b>TOTAL (${arhList.length} foi)</b></td>
+            <td><b>${f2(sum("km_total"))}</b></td>
+            <td><b>${f2(sum("litri"))}</b></td>
+            <td><b>${f2(sum("suma"))}</b></td>
+            <td><b>${sum("km_total") && sum("litri") ? f2(sum("litri") / sum("km_total") * 100) : ""}</b></td>
+            <td><b>${sum("nr_clienti")}</b></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>`;
+  } catch (e) {
+    $("arh").innerHTML = `<div class="msg">❌ ${esc(e.message)}</div>`;
+  }
 }
 
 async function openArh(i) {
-  try { const d = await sheet({ action: "get", id: arhList[i].id }); showTab("New"); openModel(d.foaie); window.scrollTo(0, 0); }
-  catch (e) { toast("❌ " + e.message, 4000); }
+  try {
+    const d = await sheet({ action: "get", id: arhList[i].id });
+    showTab("New");
+    openModel(d.foaie);
+  } catch (e) {
+    toast("❌ " + e.message, 4000);
+  }
 }
+
 async function delArh(i) {
   if (!confirm("Ștergi foaia " + arhList[i].nr + "?")) return;
-  try { await sheet({ action: "delete", id: arhList[i].id }); toast("🗑 Foaia a fost ștearsă"); loadArh(); }
-  catch (e) { toast("❌ " + e.message, 4000); }
+  try {
+    await sheet({ action: "delete", id: arhList[i].id });
+    toast("🗑 Foaia a fost ștearsă");
+    loadArh();
+  } catch (e) {
+    toast("❌ " + e.message, 4000);
+  }
 }
 
 function exportCsv() {
@@ -312,7 +1089,8 @@ function exportCsv() {
   const csv = [cols.join(";")].concat(arhList.map(r => cols.map(c => '"' + String(r[c] ?? "").replace(/"/g, '""') + '"').join(";"))).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
-  a.download = "foi-de-parcurs-" + ($("fLuna").value || "toate") + ".csv"; a.click();
+  a.download = "foi-de-parcurs-" + ($("fLuna").value || "toate") + ".csv";
+  a.click();
 }
 
 init();
