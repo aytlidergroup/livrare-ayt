@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foaie de parcurs – AYT</title>
+<style>
+  :root { --ink:#16202e; --line:#9aa5b4; --soft:#eef1f5; --gold:#a8841c; --bar:#16202e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:#d9dee6; color:var(--ink); }
+  .toolbar { position:sticky; top:0; z-index:10; display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 14px; background:var(--bar); color:#fff; }
+  .toolbar label { font-size:13px; display:flex; align-items:center; gap:6px; }
+  .toolbar select, .toolbar input[type=date] { padding:8px 10px; border-radius:8px; border:0; font-size:15px; }
+  .toolbar button { padding:9px 16px; border:0; border-radius:8px; background:var(--gold); color:#fff; font-weight:700; font-size:14px; cursor:pointer; }
+  .toolbar .sp { flex:1; }
+  .page { width:297mm; min-height:210mm; margin:16px auto; padding:10mm 11mm; background:#fff; box-shadow:0 4px 24px rgba(0,0,0,.18); }
+  .top { display:flex; align-items:center; gap:14px; border-bottom:3px solid var(--ink); padding-bottom:8px; }
+  .top img { width:54px; height:54px; border-radius:50%; object-fit:cover; }
+  .top h1 { margin:0; font-size:26px; letter-spacing:.5px; flex:1; }
+  .top .co { text-align:right; font-size:12px; line-height:1.4; }
+  .meta { display:grid; grid-template-columns:repeat(4,1fr); gap:8px 14px; margin:12px 0; }
+  .f { border-bottom:1px solid var(--line); padding-bottom:2px; }
+  .f span { display:block; font-size:10px; color:#5b6676; }
+  .f input { width:100%; border:0; background:transparent; font:600 14px inherit; font-family:inherit; color:var(--ink); padding:2px 0; outline:none; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { background:var(--ink); color:#fff; font-weight:600; text-align:left; padding:6px 7px; border:1px solid var(--ink); }
+  td { border:1px solid var(--line); padding:6px 7px; vertical-align:top; height:34px; }
+  td.n { width:30px; text-align:center; font-weight:700; }
+  td.cl { font-weight:600; }
+  td.pr { white-space:pre-line; font-size:11px; }
+  tr:nth-child(even) td { background:#f8f9fb; }
+  .tot { display:flex; gap:24px; margin-top:12px; font-size:13px; }
+  .tot b { font-size:15px; }
+  .sign { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:26px; font-size:12px; }
+  .sign div { border-top:1px solid var(--ink); padding-top:4px; text-align:center; }
+  .msg { text-align:center; padding:50px; color:#5b6676; }
+  @page { size:A4 landscape; margin:0; }
+  @media print {
+    body { background:#fff; }
+    .toolbar { display:none; }
+    .page { margin:0; box-shadow:none; width:auto; min-height:0; }
+    tr { break-inside:avoid; }
+    .f input { color:#000; }
+  }
+  @media (max-width:900px) { .page { width:auto; margin:0; } .meta { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <label>Șofer / cursă
+    <select id="sel"><option>Se încarcă...</option></select>
+  </label>
+  <label>Data <input type="date" id="dt"></label>
+  <label><input type="checkbox" id="prod"> Arată produsele</label>
+  <label><input type="checkbox" id="emp" checked> Rânduri goale</label>
+  <span class="sp"></span>
+  <button onclick="window.print()">🖨 Printează / PDF</button>
+</div>
+
+<div class="page" id="page"><div class="msg">Se încarcă datele...</div></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbw1scAQgfp-AZ8ExrB2T_OHovF7ncvqgEzCQncCJMiYe1a-keLZ33NSYNhqmFG2T5GWpA/exec";
+let courses = [], locs = {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const norm = v => String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
+const ls = { get(k){ try{return localStorage.getItem(k)||""}catch(e){return ""} }, set(k,v){ try{localStorage.setItem(k,v)}catch(e){} } };
+
+$("dt").value = new Date().toISOString().slice(0,10);
+
+async function load() {
+  try {
+    const d = await (await fetch(API_URL)).json();
+    courses = d.courses || [];
+    locs = d.allLocations || {};
+    $("sel").innerHTML = courses.map((c,i) => `<option value="${i}">${esc(c.name)} (${c.customers.length})</option>`).join("");
+    render();
+  } catch (e) {
+    $("page").innerHTML = `<div class="msg">Eroare de conexiune. Verifică internetul și reîncarcă.</div>`;
+  }
+}
+
+function address(cu) {
+  const l = cu.location || locs[norm(cu.name)] || {};
+  return l.address || (l.lat && l.lng ? l.lat + ", " + l.lng : "");
+}
+
+function fmtDate(v) { const [y,m,d] = v.split("-"); return d + "." + m + "." + y; }
+
+function render() {
+  const c = courses[$("sel").value];
+  if (!c) { $("page").innerHTML = `<div class="msg">Nu există curse.</div>`; return; }
+  const showProd = $("prod").checked;
+  const key = "fp_auto_" + norm(c.name);
+  const saved = ls.get(key).split("|");
+
+  let rows = c.customers.map((cu,i) => `
+    <tr>
+      <td class="n">${i+1}</td>
+      <td class="cl">${esc(cu.name)}</td>
+      <td>${esc(address(cu))}</td>
+      ${showProd ? `<td class="pr">${esc((cu.products||[]).map(p => p.name + ": " + p.value).join("\n"))}</td>` : ""}
+      <td></td><td></td><td></td><td></td>
+    </tr>`).join("");
+
+  if ($("emp").checked) {
+    const start = c.customers.length;
+    for (let i = 0; i < 3; i++) rows += `<tr><td class="n">${start+i+1}</td><td></td><td></td>${showProd ? "<td></td>" : ""}<td></td><td></td><td></td><td></td></tr>`;
+  }
+
+  $("page").innerHTML = `
+    <div class="top">
+      <img src="images.jpg" alt="" onerror="this.style.display='none'">
+      <h1>FOAIE DE PARCURS</h1>
+      <div class="co"><b>AYT</b><br>Nr. foaie: <input id="nr" style="width:70px;border:0;border-bottom:1px solid var(--line);font:inherit"></div>
+    </div>
+    <div class="meta">
+      <div class="f"><span>Șofer</span><input value="${esc(c.name)}"></div>
+      <div class="f"><span>Data</span><input value="${fmtDate($("dt").value)}"></div>
+      <div class="f"><span>Autovehicul (marcă)</span><input id="mk" value="${esc(saved[0]||"")}"></div>
+      <div class="f"><span>Nr. înmatriculare</span><input id="pl" value="${esc(saved[1]||"")}"></div>
+      <div class="f"><span>Loc plecare</span><input value=""></div>
+      <div class="f"><span>Ora plecare</span><input value=""></div>
+      <div class="f"><span>Km la plecare</span><input id="k1" type="number" inputmode="numeric"></div>
+      <div class="f"><span>Km la sosire</span><input id="k2" type="number" inputmode="numeric"></div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Nr.</th><th>Client / punct de livrare</th><th>Adresă</th>${showProd ? "<th>Produse</th>" : ""}
+        <th style="width:70px">Ora sosire</th><th style="width:70px">Ora plecare</th><th style="width:150px">Semnătură / ștampilă client</th><th style="width:130px">Observații</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="tot">
+      <div>Total clienți: <b>${c.customers.length}</b></div>
+      <div>Total km parcurși: <b id="tk">—</b></div>
+      <div>Combustibil alimentat (L): ______</div>
+    </div>
+    <div class="sign"><div>Șofer</div><div>Dispecer / Responsabil transport</div><div>Verificat la sosire</div></div>`;
+
+  const calc = () => {
+    const a = parseFloat($("k1").value), b = parseFloat($("k2").value);
+    $("tk").textContent = (!isNaN(a) && !isNaN(b) && b >= a) ? (b - a) : "—";
+  };
+  $("k1").oninput = $("k2").oninput = calc;
+  $("mk").oninput = $("pl").oninput = () => ls.set(key, $("mk").value + "|" + $("pl").value);
+}
+
+$("sel").onchange = $("dt").onchange = $("prod").onchange = $("emp").onchange = render;
+load();
+</script>
+</body>
+</html>
