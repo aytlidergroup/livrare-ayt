@@ -5,150 +5,317 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Foaie de parcurs – AYT</title>
 <style>
-  :root { --ink:#16202e; --line:#9aa5b4; --soft:#eef1f5; --gold:#a8841c; --bar:#16202e; }
+  :root { --ink:#16202e; --line:#9aa5b4; --gold:#a8841c; --ok:#0f8a5f; --bad:#b42318; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:#d9dee6; color:var(--ink); }
-  .toolbar { position:sticky; top:0; z-index:10; display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 14px; background:var(--bar); color:#fff; }
-  .toolbar label { font-size:13px; display:flex; align-items:center; gap:6px; }
-  .toolbar select, .toolbar input[type=date] { padding:8px 10px; border-radius:8px; border:0; font-size:15px; }
-  .toolbar button { padding:9px 16px; border:0; border-radius:8px; background:var(--gold); color:#fff; font-weight:700; font-size:14px; cursor:pointer; }
-  .toolbar .sp { flex:1; }
+  .bar { position:sticky; top:0; z-index:10; background:var(--ink); color:#fff; padding:8px 14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .bar label { font-size:13px; display:flex; align-items:center; gap:6px; }
+  .bar select, .bar input[type=date], .bar input[type=month] { padding:8px 10px; border-radius:8px; border:0; font-size:15px; }
+  .tabs { display:flex; gap:4px; }
+  .tab { padding:8px 14px; border-radius:8px; border:0; background:rgba(255,255,255,.12); color:#fff; font-weight:600; cursor:pointer; }
+  .tab.on { background:#fff; color:var(--ink); }
+  .btn { padding:9px 16px; border:0; border-radius:8px; background:var(--gold); color:#fff; font-weight:700; font-size:14px; cursor:pointer; }
+  .btn.ok { background:var(--ok); } .btn.ghost { background:#e8ecf2; color:var(--ink); } .btn.bad { background:var(--bad); }
+  .btn.sm { padding:5px 10px; font-size:12px; }
+  .sp { flex:1; }
   .page { width:297mm; min-height:210mm; margin:16px auto; padding:10mm 11mm; background:#fff; box-shadow:0 4px 24px rgba(0,0,0,.18); }
   .top { display:flex; align-items:center; gap:14px; border-bottom:3px solid var(--ink); padding-bottom:8px; }
   .top img { width:54px; height:54px; border-radius:50%; object-fit:cover; }
-  .top h1 { margin:0; font-size:26px; letter-spacing:.5px; flex:1; }
-  .top .co { text-align:right; font-size:12px; line-height:1.4; }
+  .top h1 { margin:0; font-size:26px; flex:1; letter-spacing:.5px; }
+  .nr { text-align:right; font-size:12px; } .nr b { font-size:16px; }
   .meta { display:grid; grid-template-columns:repeat(4,1fr); gap:8px 14px; margin:12px 0; }
   .f { border-bottom:1px solid var(--line); padding-bottom:2px; }
   .f span { display:block; font-size:10px; color:#5b6676; }
-  .f input { width:100%; border:0; background:transparent; font:600 14px inherit; font-family:inherit; color:var(--ink); padding:2px 0; outline:none; }
+  input.in { width:100%; border:0; background:transparent; font:600 13px inherit; font-family:inherit; color:var(--ink); padding:2px 0; outline:none; }
+  input.in:focus { background:#fff8dc; }
+  h3 { margin:14px 0 6px; font-size:13px; }
   table { width:100%; border-collapse:collapse; font-size:12px; }
-  th { background:var(--ink); color:#fff; font-weight:600; text-align:left; padding:6px 7px; border:1px solid var(--ink); }
-  td { border:1px solid var(--line); padding:6px 7px; vertical-align:top; height:34px; }
-  td.n { width:30px; text-align:center; font-weight:700; }
-  td.cl { font-weight:600; }
-  td.pr { white-space:pre-line; font-size:11px; }
-  tr:nth-child(even) td { background:#f8f9fb; }
-  .tot { display:flex; gap:24px; margin-top:12px; font-size:13px; }
+  th { background:var(--ink); color:#fff; text-align:left; padding:6px 7px; border:1px solid var(--ink); font-weight:600; }
+  td { border:1px solid var(--line); padding:3px 6px; vertical-align:middle; height:32px; }
+  td.n { width:30px; text-align:center; font-weight:700; } td.cl { font-weight:600; }
+  tbody tr:nth-child(even) td { background:#f8f9fb; }
+  .tot { display:flex; flex-wrap:wrap; gap:8px 28px; margin-top:12px; padding:8px 10px; background:#eef1f5; border-radius:8px; font-size:13px; }
   .tot b { font-size:15px; }
   .sign { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:26px; font-size:12px; }
   .sign div { border-top:1px solid var(--ink); padding-top:4px; text-align:center; }
   .msg { text-align:center; padding:50px; color:#5b6676; }
+  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 20px; border-radius:30px; font-weight:600; font-size:14px; display:none; z-index:50; }
+  .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px; }
+  .filters select, .filters input { padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:14px; }
+  .scroll { overflow-x:auto; }
   @page { size:A4 landscape; margin:0; }
   @media print {
-    body { background:#fff; }
-    .toolbar { display:none; }
-    .page { margin:0; box-shadow:none; width:auto; min-height:0; }
-    tr { break-inside:avoid; }
-    .f input { color:#000; }
+    body { background:#fff; } .bar, .noprint, .toast { display:none !important; }
+    .page { margin:0; box-shadow:none; width:auto; min-height:0; } tr { break-inside:avoid; }
+    input.in { color:#000; } #vArh { display:none !important; }
   }
-  @media (max-width:900px) { .page { width:auto; margin:0; } .meta { grid-template-columns:1fr 1fr; } }
+  @media (max-width:900px) { .page { width:auto; margin:0; padding:12px; } .meta { grid-template-columns:1fr 1fr; } }
 </style>
 </head>
 <body>
-<div class="toolbar">
-  <label>Șofer / cursă
-    <select id="sel"><option>Se încarcă...</option></select>
-  </label>
-  <label>Data <input type="date" id="dt"></label>
-  <label><input type="checkbox" id="prod"> Arată produsele</label>
-  <label><input type="checkbox" id="emp" checked> Rânduri goale</label>
+<div class="bar">
+  <div class="tabs">
+    <button class="tab on" id="tNew" onclick="showTab('New')">Foaie nouă</button>
+    <button class="tab" id="tArh" onclick="showTab('Arh')">Arhivă</button>
+  </div>
+  <span id="newCtl" style="display:contents">
+    <label>Șofer <select id="sofer"></select></label>
+    <button class="btn ghost sm" onclick="addSofer()">+ Șofer</button>
+    <label>Cursă <select id="sel"></select></label>
+    <label>Data <input type="date" id="dt"></label>
+  </span>
   <span class="sp"></span>
-  <button onclick="window.print()">🖨 Printează / PDF</button>
+  <button class="btn ghost sm" onclick="window.print()">🖨 Printează / PDF</button>
+  <button class="btn ok" id="saveBtn" onclick="saveFoaie()">💾 Salvează în Sheet</button>
 </div>
 
-<div class="page" id="page"><div class="msg">Se încarcă datele...</div></div>
+<div id="vNew"><div class="page" id="page"><div class="msg">Se încarcă datele...</div></div></div>
+
+<div id="vArh" style="display:none">
+  <div class="page">
+    <h2 style="margin:0 0 10px">Arhivă foi de parcurs</h2>
+    <div class="filters">
+      <input type="month" id="fLuna"><select id="fSofer"><option value="">Toți șoferii</option></select>
+      <button class="btn" onclick="loadArh()">Caută</button>
+      <button class="btn ghost" onclick="exportCsv()">⬇ CSV</button>
+    </div>
+    <div class="scroll"><div id="arh"><div class="msg">Alege luna și apasă Caută.</div></div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 
 <script>
+// 1) Același API ca la AYT Livrare (curse și clienți)
 const API_URL = "https://script.google.com/macros/s/AKfycbw1scAQgfp-AZ8ExrB2T_OHovF7ncvqgEzCQncCJMiYe1a-keLZ33NSYNhqmFG2T5GWpA/exec";
-let courses = [], locs = {};
+// 2) URL-ul Web App al Google Sheet-ului NOU (foaie-de-parcurs-Code.gs) – lipește-l aici:
+const SHEET_URL = "PUNE_AICI_URL_WEB_APP";
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const norm = v => String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
-const ls = { get(k){ try{return localStorage.getItem(k)||""}catch(e){return ""} }, set(k,v){ try{localStorage.setItem(k,v)}catch(e){} } };
+const fmtD = v => { const p = String(v).slice(0,10).split("-"); return p.length === 3 ? p[2]+"."+p[1]+"."+p[0] : v; };
+const f2 = n => (Math.round(n * 100) / 100).toLocaleString("ro-RO");
+let courses = [], soferi = [], locs = {}, model = null, arhList = [];
 
-$("dt").value = new Date().toISOString().slice(0,10);
+function toast(m, ms = 2500) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(t._h); if (ms) t._h = setTimeout(() => t.style.display = "none", ms); }
+async function sheet(p) {
+  if (SHEET_URL.indexOf("http") !== 0) throw new Error("Setează SHEET_URL în fișier");
+  const r = await fetch(SHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p) });
+  const d = await r.json();
+  if (d.status !== "success") throw new Error(d.message || "Eroare");
+  return d;
+}
 
-async function load() {
+function showTab(t) {
+  $("vNew").style.display = t === "New" ? "" : "none";
+  $("vArh").style.display = t === "Arh" ? "" : "none";
+  $("newCtl").style.display = t === "New" ? "contents" : "none";
+  $("saveBtn").style.display = t === "New" ? "" : "none";
+  $("tNew").classList.toggle("on", t === "New"); $("tArh").classList.toggle("on", t === "Arh");
+  if (t === "Arh" && !$("fLuna").value) { $("fLuna").value = $("dt").value.slice(0, 7); loadArh(); }
+}
+
+async function init() {
+  $("dt").value = new Date().toISOString().slice(0, 10);
   try {
     const d = await (await fetch(API_URL)).json();
-    courses = d.courses || [];
-    locs = d.allLocations || {};
-    $("sel").innerHTML = courses.map((c,i) => `<option value="${i}">${esc(c.name)} (${c.customers.length})</option>`).join("");
-    render();
+    courses = d.courses || []; locs = d.allLocations || {};
+    $("sel").innerHTML = courses.map((c, i) => `<option value="${i}">${esc(c.name)} (${c.customers.length})</option>`).join("");
+  } catch (e) { $("page").innerHTML = `<div class="msg">Eroare de conexiune la lista de curse.</div>`; return; }
+  await loadSoferi();
+  fromCourse();
+}
+async function loadSoferi(keep) {
+  try { soferi = (await sheet({ action: "soferi" })).soferi; } catch (e) { soferi = []; toast("⚠️ " + e.message, 4000); }
+  $("sofer").innerHTML = soferi.length ? soferi.map(s => `<option>${esc(s.nume)}</option>`).join("") : `<option value="">— fără șoferi —</option>`;
+  if (keep) $("sofer").value = keep;
+  $("fSofer").innerHTML = `<option value="">Toți șoferii</option>` + soferi.map(s => `<option>${esc(s.nume)}</option>`).join("");
+}
+async function addSofer() {
+  const n = (prompt("Numele șoferului:") || "").trim(); if (!n) return;
+  try { await sheet({ action: "addSofer", nume: n }); await loadSoferi(n); fromCourse(); toast("✅ Șofer adăugat"); }
+  catch (e) { toast("❌ " + e.message, 4000); }
+}
+$("sel").onchange = $("sofer").onchange = $("dt").onchange = () => fromCourse();
+
+function addr(cu) { const l = cu.location || locs[norm(cu.name)] || {}; return l.address || (l.lat && l.lng ? l.lat + ", " + l.lng : ""); }
+
+async function fromCourse() {
+  const c = courses[$("sel").value]; if (!c) return;
+  const data = $("dt").value, sofer = $("sofer").value;
+  if (!sofer) { $("page").innerHTML = `<div class="msg">Nu există șoferi. Adaugă-i în tabul SOFERI din Sheet sau cu butonul „+ Șofer”.</div>`; return; }
+  const sf = soferi.find(x => x.nume === sofer) || {};
+  model = { id: data + "_" + norm(sofer).replace(/\s/g, "-") + "_" + norm(c.name).replace(/\s/g, "-"), sofer, cursa: c.name, data, scop: "Livrare marfă la clienți", marca: sf.marca || "", nr_auto: sf.nr_auto || "", norma: sf.norma || "", km_start: "",
+    loc_plecare: "", ora_plecare: "", ora_sosire: "", km_sosire: "", observatii: "", nr: "", fuel: [],
+    stops: c.customers.map(cu => ({ client: cu.name, adresa: addr(cu), ora_sosire: "", ora_plecare: "", observatii: "" })) };
+  build();
+  try { // dacă foaia există deja în Sheet o încarcăm; altfel preluăm date din ultima foaie a șoferului
+    const ex = await sheet({ action: "get", id: model.id });
+    openModel(ex.foaie);
   } catch (e) {
-    $("page").innerHTML = `<div class="msg">Eroare de conexiune. Verifică internetul și reîncarcă.</div>`;
+    try {
+      const l = (await sheet({ action: "lastFor", sofer })).last;
+      if (l) { Object.assign(model, { marca: model.marca || l.marca, nr_auto: model.nr_auto || l.nr_auto, norma: model.norma || l.norma, km_start: l.km_sosire, loc_plecare: l.loc_plecare }); build(); }
+    } catch (e2) { /* Sheet neconfigurat sau fără istoric */ }
   }
 }
 
-function address(cu) {
-  const l = cu.location || locs[norm(cu.name)] || {};
-  return l.address || (l.lat && l.lng ? l.lat + ", " + l.lng : "");
+function openModel(f) {
+  model = Object.assign({}, f, { stops: (f.stops || []).map(s => ({ client: s.client, adresa: s.adresa, ora_sosire: s.ora_sosire, ora_plecare: s.ora_plecare, observatii: s.observatii })), fuel: f.fuel || [] });
+  build();
 }
 
-function fmtDate(v) { const [y,m,d] = v.split("-"); return d + "." + m + "." + y; }
+function fuelRow(x = {}) {
+  return `<tr><td><input class="in fs" value="${esc(x.statie)}" placeholder="Stație"></td><td><input class="in fb" value="${esc(x.nr_bon)}" placeholder="Nr. bon"></td>
+    <td><input class="in fk" type="number" inputmode="decimal" value="${esc(x.km)}"></td>
+    <td><input class="in fl" type="number" step="0.01" inputmode="decimal" value="${esc(x.litri)}"></td>
+    <td><input class="in fp" type="number" step="0.01" inputmode="decimal" value="${esc(x.pret_l)}"></td>
+    <td class="ft" style="text-align:right;font-weight:600">${x.total ? f2(x.total) : ""}</td>
+    <td class="noprint" style="width:36px"><button class="btn bad sm" onclick="this.closest('tr').remove();calc()">✕</button></td></tr>`;
+}
+function resizeImg(file, max = 1600) {
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      res(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+    };
+    img.onerror = () => rej(new Error("Imaginea nu poate fi citită"));
+    img.src = u;
+  });
+}
+async function scanBon(inp) {
+  const file = inp.files[0]; inp.value = ""; if (!file) return;
+  toast("⏳ Se citește bonul...", 0);
+  try {
+    const d = await sheet({ action: "ocr", image: await resizeImg(file), mime: "image/jpeg" }), b = d.bon || {};
+    let l = parseFloat(b.litri), p = parseFloat(b.pret_l), t = parseFloat(b.total);
+    if (!p && l && t) p = Math.round(t / l * 100) / 100;
+    if (!l && p && t) l = Math.round(t / p * 100) / 100;
+    $("fuel").insertAdjacentHTML("beforeend", fuelRow({ statie: b.statie || "", nr_bon: b.nr_bon || "", litri: l || "", pret_l: p || "" }));
+    bind(); calc();
+    const w = [];
+    if (!l || !p) w.push("completează câmpurile lipsă");
+    if (l && p && t && Math.abs(l * p - t) > Math.max(0.5, t * 0.02)) w.push("totalul nu se potrivește cu litri × preț");
+    if (b.data && b.data !== model.data) w.push("data bonului (" + fmtD(b.data) + ") diferă de data foii");
+    w.push("completează km bord");
+    toast("⚠️ Verifică: " + w.join("; "), 7000);
+  } catch (e) { toast("❌ " + e.message, 5000); }
+}
+function addFuel() { $("fuel").insertAdjacentHTML("beforeend", fuelRow()); bind(); }
 
-function render() {
-  const c = courses[$("sel").value];
-  if (!c) { $("page").innerHTML = `<div class="msg">Nu există curse.</div>`; return; }
-  const showProd = $("prod").checked;
-  const key = "fp_auto_" + norm(c.name);
-  const saved = ls.get(key).split("|");
-
-  let rows = c.customers.map((cu,i) => `
-    <tr>
-      <td class="n">${i+1}</td>
-      <td class="cl">${esc(cu.name)}</td>
-      <td>${esc(address(cu))}</td>
-      ${showProd ? `<td class="pr">${esc((cu.products||[]).map(p => p.name + ": " + p.value).join("\n"))}</td>` : ""}
-      <td></td><td></td><td></td><td></td>
-    </tr>`).join("");
-
-  if ($("emp").checked) {
-    const start = c.customers.length;
-    for (let i = 0; i < 3; i++) rows += `<tr><td class="n">${start+i+1}</td><td></td><td></td>${showProd ? "<td></td>" : ""}<td></td><td></td><td></td><td></td></tr>`;
-  }
-
+function build() {
+  const m = model, fi = (id, label, v, extra = "") => `<div class="f"><span>${label}</span><input class="in" id="${id}" value="${esc(v)}" ${extra}></div>`;
   $("page").innerHTML = `
-    <div class="top">
-      <img src="images.jpg" alt="" onerror="this.style.display='none'">
-      <h1>FOAIE DE PARCURS</h1>
-      <div class="co"><b>AYT</b><br>Nr. foaie: <input id="nr" style="width:70px;border:0;border-bottom:1px solid var(--line);font:inherit"></div>
-    </div>
+    <div class="top"><img src="images.jpg" alt="" onerror="this.style.display='none'"><h1>FOAIE DE PARCURS</h1>
+      <div class="nr">Nr. foaie<br><b>${esc(m.nr || "(se atribuie la salvare)")}</b><br>Cursă: ${esc(m.cursa || "")}</div></div>
     <div class="meta">
-      <div class="f"><span>Șofer</span><input value="${esc(c.name)}"></div>
-      <div class="f"><span>Data</span><input value="${fmtDate($("dt").value)}"></div>
-      <div class="f"><span>Autovehicul (marcă)</span><input id="mk" value="${esc(saved[0]||"")}"></div>
-      <div class="f"><span>Nr. înmatriculare</span><input id="pl" value="${esc(saved[1]||"")}"></div>
-      <div class="f"><span>Loc plecare</span><input value=""></div>
-      <div class="f"><span>Ora plecare</span><input value=""></div>
-      <div class="f"><span>Km la plecare</span><input id="k1" type="number" inputmode="numeric"></div>
-      <div class="f"><span>Km la sosire</span><input id="k2" type="number" inputmode="numeric"></div>
+      <div class="f"><span>Șofer</span><input class="in" value="${esc(m.sofer)}" readonly></div>
+      <div class="f"><span>Data</span><input class="in" value="${fmtD(m.data)}" readonly></div>
+      ${fi("mk", "Autovehicul (marcă)", m.marca)}${fi("pl", "Nr. înmatriculare", m.nr_auto)}
+      ${fi("lp", "Loc plecare", m.loc_plecare)}
+      ${fi("op", "Ora plecare", m.ora_plecare, 'type="time"')}${fi("os", "Ora sosire", m.ora_sosire, 'type="time"')}
+      ${fi("sc", "Scopul deplasării", m.scop)}
+      ${fi("k1", "Km la plecare", m.km_start, 'type="number" inputmode="decimal"')}${fi("k2", "Km la sosire", m.km_sosire, 'type="number" inputmode="decimal"')}
+      ${fi("nm", "Normă consum (l/100 km)", m.norma, 'type="number" step="0.1" inputmode="decimal"')}
+      ${fi("ob", "Observații generale", m.observatii)}
     </div>
-    <table>
-      <thead><tr>
-        <th>Nr.</th><th>Client / punct de livrare</th><th>Adresă</th>${showProd ? "<th>Produse</th>" : ""}
-        <th style="width:70px">Ora sosire</th><th style="width:70px">Ora plecare</th><th style="width:150px">Semnătură / ștampilă client</th><th style="width:130px">Observații</th>
-      </tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
+    <h3>Itinerar și puncte de livrare</h3>
+    <table><thead><tr><th>Nr.</th><th>Client</th><th>Adresă</th><th style="width:80px">Sosire</th><th style="width:80px">Plecare</th><th style="width:160px">Observații</th></tr></thead>
+      <tbody id="stops">${m.stops.map((s, i) => `<tr data-c="${esc(s.client)}" data-a="${esc(s.adresa)}"><td class="n">${i + 1}</td><td class="cl">${esc(s.client)}</td><td>${esc(s.adresa)}</td>
+        <td><input class="in t1" type="time" value="${esc(s.ora_sosire)}"></td><td><input class="in t2" type="time" value="${esc(s.ora_plecare)}"></td><td><input class="in ob" value="${esc(s.observatii)}"></td></tr>`).join("")}</tbody></table>
+    <h3>Alimentări combustibil <button class="btn sm noprint" onclick="addFuel()">+ Adaugă alimentare</button> <button class="btn ok sm noprint" onclick="document.getElementById('bonIn').click()">📷 Scanează bon</button><input type="file" id="bonIn" accept="image/*" hidden onchange="scanBon(this)"></h3>
+    <table><thead><tr><th>Stație</th><th>Nr. bon</th><th style="width:90px">Km bord</th><th style="width:90px">Litri</th><th style="width:100px">Preț/L</th><th style="width:100px">Total lei</th><th class="noprint"></th></tr></thead>
+      <tbody id="fuel">${m.fuel.map(fuelRow).join("")}</tbody></table>
     <div class="tot">
-      <div>Total clienți: <b>${c.customers.length}</b></div>
-      <div>Total km parcurși: <b id="tk">—</b></div>
-      <div>Combustibil alimentat (L): ______</div>
+      <div>Clienți: <b>${m.stops.length}</b></div><div>Km parcurși: <b id="tk">—</b></div>
+      <div>Consum normat: <b id="cn">—</b> L</div><div>Litri alimentați: <b id="tl">—</b></div>
+      <div>Total combustibil: <b id="ts">—</b> lei</div><div>Consum real: <b id="cr">—</b> l/100 km</div>
     </div>
-    <div class="sign"><div>Șofer</div><div>Dispecer / Responsabil transport</div><div>Verificat la sosire</div></div>`;
-
-  const calc = () => {
-    const a = parseFloat($("k1").value), b = parseFloat($("k2").value);
-    $("tk").textContent = (!isNaN(a) && !isNaN(b) && b >= a) ? (b - a) : "—";
-  };
-  $("k1").oninput = $("k2").oninput = calc;
-  $("mk").oninput = $("pl").oninput = () => ls.set(key, $("mk").value + "|" + $("pl").value);
+    <div class="sign"><div>Șofer</div><div>Dispecer / Responsabil transport</div><div>Verificat</div></div>`;
+  bind(); calc();
 }
 
-$("sel").onchange = $("dt").onchange = $("prod").onchange = $("emp").onchange = render;
-load();
+function bind() { document.querySelectorAll("#page input.in").forEach(i => i.oninput = calc); }
+
+function calc() {
+  const g = id => parseFloat($(id).value), km = g("k2") - g("k1");
+  let L = 0, S = 0;
+  document.querySelectorAll("#fuel tr").forEach(tr => {
+    const l = parseFloat(tr.querySelector(".fl").value) || 0, p = parseFloat(tr.querySelector(".fp").value) || 0;
+    L += l; S += l * p; tr.querySelector(".ft").textContent = l && p ? f2(l * p) : "";
+  });
+  const ok = !isNaN(km) && km >= 0;
+  $("tk").textContent = ok ? f2(km) : "—";
+  $("cn").textContent = ok && g("nm") ? f2(km * g("nm") / 100) : "—";
+  $("tl").textContent = L ? f2(L) : "—"; $("ts").textContent = S ? f2(S) : "—";
+  $("cr").textContent = ok && km > 0 && L ? f2(L / km * 100) : "—";
+}
+
+function collect() {
+  const g = id => $(id).value.trim(), k1 = parseFloat(g("k1")), k2 = parseFloat(g("k2")), nm = parseFloat(g("nm"));
+  const km = !isNaN(k1) && !isNaN(k2) ? k2 - k1 : "";
+  const fuel = [...document.querySelectorAll("#fuel tr")].map(tr => {
+    const l = parseFloat(tr.querySelector(".fl").value), p = parseFloat(tr.querySelector(".fp").value);
+    return { statie: tr.querySelector(".fs").value, nr_bon: tr.querySelector(".fb").value, km: tr.querySelector(".fk").value, litri: l, pret_l: p, total: l && p ? Math.round(l * p * 100) / 100 : "" };
+  }).filter(x => x.litri);
+  return { id: model.id, data: model.data, sofer: model.sofer, cursa: model.cursa, marca: g("mk"), nr_auto: g("pl"), loc_plecare: g("lp"), ora_plecare: g("op"), ora_sosire: g("os"),
+    km_start: k1, km_sosire: k2, km_total: km, norma: nm, consum_normat: km !== "" && nm ? Math.round(km * nm) / 100 : "",
+    litri: fuel.reduce((a, x) => a + x.litri, 0), suma: Math.round(fuel.reduce((a, x) => a + (x.total || 0), 0) * 100) / 100,
+    scop: g("sc"), observatii: g("ob"),
+    stops: [...document.querySelectorAll("#stops tr")].map(tr => ({ client: tr.dataset.c, adresa: tr.dataset.a, ora_sosire: tr.querySelector(".t1").value, ora_plecare: tr.querySelector(".t2").value, observatii: tr.querySelector(".ob").value })),
+    fuel };
+}
+
+async function saveFoaie() {
+  const f = collect();
+  if (!f.nr_auto) { toast("⚠️ Completează nr. înmatriculare"); return; }
+  if (f.km_total !== "" && f.km_total < 0) { toast("⚠️ Km la sosire e mai mic decât la plecare"); return; }
+  $("saveBtn").disabled = true; toast("⏳ Se salvează...", 0);
+  try {
+    const r = await sheet({ action: "save", foaie: f });
+    model.nr = r.nr; document.querySelector(".nr b").textContent = r.nr;
+    toast("✅ Salvat în Sheet: " + r.nr);
+  } catch (e) { toast("❌ " + e.message, 4000); }
+  $("saveBtn").disabled = false;
+}
+
+async function loadArh() {
+  $("arh").innerHTML = `<div class="msg">Se încarcă...</div>`;
+  try {
+    arhList = (await sheet({ action: "list", luna: $("fLuna").value, sofer: $("fSofer").value })).foi;
+    if (!arhList.length) { $("arh").innerHTML = `<div class="msg">Nicio foaie în această perioadă.</div>`; return; }
+    const sum = k => arhList.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+    $("arh").innerHTML = `<table><thead><tr><th>Nr.</th><th>Data</th><th>Șofer</th><th>Auto</th><th>Km</th><th>Litri</th><th>Lei</th><th>l/100 km</th><th>Clienți</th><th></th></tr></thead><tbody>` +
+      arhList.map((r, i) => { const km = Number(r.km_total), l = Number(r.litri);
+        return `<tr><td>${esc(r.nr)}</td><td>${fmtD(r.data)}</td><td>${esc(r.sofer)}<br><small>${esc(r.cursa || "")}</small></td><td>${esc(r.nr_auto)}</td><td>${r.km_total === "" ? "" : f2(km)}</td><td>${l ? f2(l) : ""}</td><td>${Number(r.suma) ? f2(Number(r.suma)) : ""}</td><td>${km > 0 && l ? f2(l / km * 100) : ""}</td><td>${r.nr_clienti}</td>
+        <td style="white-space:nowrap"><button class="btn sm" onclick="openArh(${i})">Deschide</button> <button class="btn bad sm" onclick="delArh(${i})">Șterge</button></td></tr>`; }).join("") +
+      `</tbody><tfoot><tr><td colspan="4"><b>TOTAL (${arhList.length} foi)</b></td><td><b>${f2(sum("km_total"))}</b></td><td><b>${f2(sum("litri"))}</b></td><td><b>${f2(sum("suma"))}</b></td><td><b>${sum("km_total") && sum("litri") ? f2(sum("litri") / sum("km_total") * 100) : ""}</b></td><td><b>${sum("nr_clienti")}</b></td><td></td></tr></tfoot></table>`;
+  } catch (e) { $("arh").innerHTML = `<div class="msg">❌ ${esc(e.message)}</div>`; }
+}
+
+async function openArh(i) {
+  try { const d = await sheet({ action: "get", id: arhList[i].id }); showTab("New"); openModel(d.foaie); window.scrollTo(0, 0); }
+  catch (e) { toast("❌ " + e.message, 4000); }
+}
+async function delArh(i) {
+  if (!confirm("Ștergi foaia " + arhList[i].nr + "?")) return;
+  try { await sheet({ action: "delete", id: arhList[i].id }); toast("🗑 Foaia a fost ștearsă"); loadArh(); }
+  catch (e) { toast("❌ " + e.message, 4000); }
+}
+
+function exportCsv() {
+  if (!arhList.length) { toast("Nu există date de exportat"); return; }
+  const cols = ["nr","data","sofer","cursa","marca","nr_auto","km_start","km_sosire","km_total","norma","consum_normat","litri","suma","nr_clienti","scop"];
+  const csv = [cols.join(";")].concat(arhList.map(r => cols.map(c => '"' + String(r[c] ?? "").replace(/"/g, '""') + '"').join(";"))).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "foi-de-parcurs-" + ($("fLuna").value || "toate") + ".csv"; a.click();
+}
+
+init();
 </script>
 </body>
 </html>
