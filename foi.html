@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Foaie de parcurs – AYT</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root {
     --ink: #0f172a;
@@ -33,13 +34,13 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Login Modal / Overlay */
+  /* Auth Modal */
   .auth-overlay {
     position: fixed;
     inset: 0;
     z-index: 100;
-    background: rgba(15, 23, 42, 0.78);
-    backdrop-filter: blur(10px);
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(12px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -48,37 +49,66 @@
 
   .auth-card {
     width: 100%;
-    max-width: 400px;
+    max-width: 430px;
     background: #fff;
-    border-radius: 20px;
+    border-radius: 22px;
     padding: 24px;
     box-shadow: var(--shadow-lg);
     border: 1px solid var(--line-soft);
   }
 
   .auth-card h2 {
-    margin: 0 0 6px;
-    font-size: 20px;
+    margin: 0 0 4px;
+    font-size: 21px;
     font-weight: 800;
     color: var(--ink);
   }
 
   .auth-card p {
-    margin: 0 0 18px;
+    margin: 0 0 16px;
     font-size: 13px;
     color: var(--ink-soft);
   }
 
-  .auth-field {
-    margin-bottom: 14px;
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #f1f5f9;
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 16px;
   }
 
-  .auth-field label {
-    display: block;
+  .auth-tab {
+    border: 0;
+    background: transparent;
+    padding: 8px 6px;
+    border-radius: 9px;
     font-size: 12px;
     font-weight: 700;
     color: var(--ink-soft);
-    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .auth-tab.on {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+
+  .auth-field { margin-bottom: 12px; }
+  .auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .auth-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
   }
 
   .auth-field select,
@@ -98,6 +128,18 @@
   .auth-field select:focus {
     border-color: var(--gold-2);
     background: #fffdf5;
+  }
+
+  .auth-err {
+    background: #fef2f2;
+    color: var(--bad);
+    border: 1px solid #fecaca;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: none;
   }
 
   /* Top Header */
@@ -148,7 +190,6 @@
     background: rgba(212, 167, 44, 0.2);
     color: #fcd34d;
     border: 1px solid rgba(212, 167, 44, 0.35);
-    text-transform: uppercase;
   }
 
   .ctl {
@@ -173,7 +214,7 @@
   }
 
   .ctl select option { background: #0f172a; color: #fff; }
-  .ctl select:disabled { opacity: 0.75; cursor: not-allowed; }
+  .ctl select:disabled { opacity: 0.8; cursor: not-allowed; }
 
   .sp { flex: 1; }
 
@@ -182,7 +223,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 9px 15px;
+    padding: 10px 15px;
     border: 0;
     border-radius: 11px;
     background: linear-gradient(135deg, var(--gold-2), var(--gold));
@@ -415,7 +456,6 @@
   }
 
   .sign div { border-top: 1.5px solid var(--ink); padding-top: 6px; text-align: center; font-weight: 600; }
-
   .msg { text-align: center; padding: 54px 20px; color: var(--ink-soft); font-size: 14px; }
 
   .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
@@ -492,7 +532,7 @@
     font-size: 13px;
     box-shadow: var(--shadow-lg);
     display: none;
-    z-index: 60;
+    z-index: 120;
     max-width: calc(100vw - 32px);
     text-align: center;
   }
@@ -531,18 +571,83 @@
 <div class="auth-overlay" id="authModal">
   <div class="auth-card">
     <h2>Autentificare AYT</h2>
-    <p>Alege contul de șofer (acces limitat la pagina proprie) sau Administrator.</p>
-    <div class="auth-field">
-      <label for="loginUser">Cont / Șofer</label>
-      <select id="loginUser">
-        <option value="admin">Admin (Acces complet)</option>
-      </select>
+    <p>Intră cu Gmail (și înregistrează-ți datele) sau selectează contul tău.</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab on" id="tabAuthGmail" onclick="switchAuthTab('gmail')">📧 Gmail Șofer</button>
+      <button class="auth-tab" id="tabAuthList" onclick="switchAuthTab('list')">🚚 Listă Șoferi</button>
+      <button class="auth-tab" id="tabAuthAdmin" onclick="switchAuthTab('admin')">🛡 Admin</button>
     </div>
-    <div class="auth-field">
-      <label for="loginPin">Cod PIN</label>
-      <input type="password" id="loginPin" inputmode="numeric" placeholder="Introdu codul PIN">
+
+    <div class="auth-err" id="authErr"></div>
+
+    <!-- 1) Gmail Login & Self-Registration -->
+    <div id="paneGmail">
+      <div id="g_id_onload" data-callback="handleGoogleCredential" data-auto_prompt="false" style="display:none"></div>
+      <div id="gSignBtnWrap" style="margin-bottom:12px;display:flex;justify-content:center"></div>
+
+      <div class="auth-field">
+        <label for="gmailInput">Adresa ta Gmail</label>
+        <input type="email" id="gmailInput" placeholder="exemplu@gmail.com" autocomplete="email">
+      </div>
+
+      <!-- فرم ثبت نام اولیه راننده وقتی جیمیل جدید است -->
+      <div id="registerBox" style="display:none;border-top:1px dashed var(--line);padding-top:12px;margin-top:10px">
+        <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:10px">
+          Cont Gmail nou — completează datele tale o singură dată:
+        </div>
+        <div class="auth-field">
+          <label for="regNume">Nume și prenume *</label>
+          <input type="text" id="regNume" placeholder="Ex: Popescu Ion">
+        </div>
+        <div class="auth-row">
+          <div class="auth-field">
+            <label for="regMarca">Marcă auto</label>
+            <input type="text" id="regMarca" placeholder="Ex: Mercedes Sprinter">
+          </div>
+          <div class="auth-field">
+            <label for="regNr">Nr. înmatriculare</label>
+            <input type="text" id="regNr" placeholder="Ex: B 123 AYT">
+          </div>
+        </div>
+        <div class="auth-row">
+          <div class="auth-field">
+            <label for="regNorma">Consum normat (L/100)</label>
+            <input type="number" step="0.1" id="regNorma" placeholder="10.5">
+          </div>
+          <div class="auth-field">
+            <label for="regPin">PIN rapid (opțional)</label>
+            <input type="password" inputmode="numeric" id="regPin" placeholder="Ex: 1234">
+          </div>
+        </div>
+      </div>
+
+      <button class="btn ok" style="width:100%" id="btnGmailLogin" onclick="loginWithGmail()">Continuă cu Gmail</button>
     </div>
-    <button class="btn ok" style="width:100%" onclick="doLogin()">🔐 Intră în aplicație</button>
+
+    <!-- 2) Existing Driver List Login -->
+    <div id="paneList" style="display:none">
+      <div class="auth-field">
+        <label for="loginDriverSelect">Alege șoferul din listă</label>
+        <select id="loginDriverSelect">
+          <option value="">Se încarcă lista...</option>
+        </select>
+      </div>
+      <div class="auth-field">
+        <label for="loginDriverPin">Cod PIN (dacă este setat)</label>
+        <input type="password" id="loginDriverPin" inputmode="numeric" placeholder="Introdu PIN sau lasă gol">
+      </div>
+      <button class="btn ok" style="width:100%" onclick="loginWithList()">🔐 Intră ca șofer</button>
+    </div>
+
+    <!-- 3) Admin Login -->
+    <div id="paneAdmin" style="display:none">
+      <div class="auth-field">
+        <label for="loginAdminPin">Cod PIN Administrator</label>
+        <input type="password" id="loginAdminPin" inputmode="numeric" placeholder="Cod PIN admin (implicit: 9999)">
+      </div>
+      <button class="btn" style="width:100%" onclick="loginAsAdmin()">🛡 Intră ca Administrator</button>
+    </div>
   </div>
 </div>
 
@@ -614,8 +719,10 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbw1scAQgfp-AZ8ExrB2T_OHovF7ncvqgEzCQncCJMiYe1a-keLZ33NSYNhqmFG2T5GWpA/exec";
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbyIRwSh_x0j9-KeZRvX4oPlx715sXej1l6YnkxVZP_459FerNUlM52D9FuMXDdNAmoIRg/exec";
-const SESSION_KEY = "ayt_parcurs_session_v1";
+const SHEET_URL = "PUNE_AICI_URL_WEB_APP";
+// اختیاری: اگر Google OAuth Client ID دارید اینجا بگذارید تا دکمه ورود یک‌کلیکی گوگل فعال شود
+const GOOGLE_CLIENT_ID = "";
+const SESSION_KEY = "ayt_parcurs_session_v2";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -624,9 +731,28 @@ const fmtD = v => { const p = String(v).slice(0,10).split("-"); return p.length 
 const f2 = n => (Math.round(n * 100) / 100).toLocaleString("ro-RO");
 
 let courses = [], soferi = [], locs = {}, model = null, arhList = [];
-let sessionUser = null; // { nume, role: 'sofer' | 'admin', marca, nr_auto, norma }
+let sessionUser = null;
+let pendingRegistration = false;
 
 function isDriver() { return sessionUser && sessionUser.role === "sofer"; }
+
+function showAuthError(msg) {
+  const el = $("authErr");
+  if (!msg) { el.style.display = "none"; el.textContent = ""; return; }
+  el.textContent = msg;
+  el.style.display = "block";
+}
+
+function switchAuthTab(tab) {
+  showAuthError("");
+  $("paneGmail").style.display = tab === "gmail" ? "" : "none";
+  $("paneList").style.display = tab === "list" ? "" : "none";
+  $("paneAdmin").style.display = tab === "admin" ? "" : "none";
+
+  $("tabAuthGmail").classList.toggle("on", tab === "gmail");
+  $("tabAuthList").classList.toggle("on", tab === "list");
+  $("tabAuthAdmin").classList.toggle("on", tab === "admin");
+}
 
 function toast(m, ms = 2500) {
   const t = $("toast");
@@ -647,9 +773,121 @@ async function sheet(p) {
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   });
-  const d = await r.json();
+  const text = await r.text();
+  let d;
+  try { d = JSON.parse(text); }
+  catch (_) { throw new Error("Răspuns invalid de la Apps Script (verifică New Deployment)"); }
   if (d.status !== "success") throw new Error(d.message || "Eroare");
   return d;
+}
+
+function finishLogin(user) {
+  sessionUser = user;
+  localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
+  $("authModal").style.display = "none";
+  showAuthError("");
+  applyRolePermissions();
+  fromCourse();
+  toast(`✅ Bun venit, ${sessionUser.nume}!`);
+}
+
+// رمزگشایی JWT توکن گوگل در صورت استفاده از دکمه Google Identity
+function parseJwt(token) {
+  try {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(decodeURIComponent(atob(base64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+  } catch (_) { return null; }
+}
+
+function handleGoogleCredential(response) {
+  const info = parseJwt(response.credential);
+  if (info && info.email) {
+    $("gmailInput").value = info.email;
+    if (info.name && !$("regNume").value) $("regNume").value = info.name;
+    loginWithGmail();
+  }
+}
+
+async function loginWithGmail() {
+  showAuthError("");
+  const email = $("gmailInput").value.trim();
+  if (!email || !email.includes("@")) {
+    showAuthError("Introdu o adresă de Gmail validă.");
+    return;
+  }
+
+  const btn = $("btnGmailLogin");
+  btn.disabled = true;
+  try {
+    if (!pendingRegistration) {
+      const res = await sheet({ action: "login", mode: "gmail", email });
+      if (res.needsProfile) {
+        pendingRegistration = true;
+        $("registerBox").style.display = "block";
+        $("gmailInput").readOnly = true;
+        btn.textContent = "✅ Salvează profilul și intră";
+        $("regNume").focus();
+        btn.disabled = false;
+        return;
+      }
+      await loadSoferi(res.user.nume);
+      finishLogin(res.user);
+    } else {
+      const nume = $("regNume").value.trim();
+      if (!nume) {
+        showAuthError("Te rugăm să scrii numele și prenumele.");
+        btn.disabled = false;
+        return;
+      }
+      const res = await sheet({
+        action: "login",
+        mode: "gmail",
+        registerProfile: true,
+        email,
+        nume,
+        marca: $("regMarca").value.trim(),
+        nr_auto: $("regNr").value.trim().toUpperCase(),
+        norma: $("regNorma").value.trim(),
+        pin: $("regPin").value.trim()
+      });
+      pendingRegistration = false;
+      await loadSoferi(res.user.nume);
+      finishLogin(res.user);
+    }
+  } catch (e) {
+    showAuthError(e.message);
+  }
+  btn.disabled = false;
+}
+
+async function loginWithList() {
+  showAuthError("");
+  const nume = $("loginDriverSelect").value;
+  const pin = $("loginDriverPin").value.trim();
+  if (!nume) {
+    showAuthError("Selectează un șofer din listă sau folosește tab-ul Gmail.");
+    return;
+  }
+  try {
+    const res = await sheet({ action: "login", mode: "pin", nume, pin });
+    $("loginDriverPin").value = "";
+    finishLogin(res.user);
+  } catch (e) {
+    showAuthError(e.message);
+  }
+}
+
+async function loginAsAdmin() {
+  showAuthError("");
+  const pin = $("loginAdminPin").value.trim();
+  try {
+    const res = await sheet({ action: "login", mode: "admin", nume: "admin", pin });
+    $("loginAdminPin").value = "";
+    finishLogin(res.user);
+  } catch (e) {
+    showAuthError(e.message);
+  }
 }
 
 function applyRolePermissions() {
@@ -657,38 +895,29 @@ function applyRolePermissions() {
   const driver = isDriver();
   $("roleBadge").textContent = driver ? `Șofer: ${sessionUser.nume}` : "Admin";
 
-  // محدود کردن دسترسی راننده به صفحه خود و مخفی کردن آرشیو و دکمه افزودن راننده
   $("dockArh").style.display = driver ? "none" : "";
   $("dockSep").style.display = driver ? "none" : "";
   $("addSoferBtn").style.display = driver ? "none" : "";
   $("sofer").disabled = driver;
 
   if (driver) {
+    // اطمینان از وجود نام راننده در لیست کشویی بالای صفحه
+    if (![...$("sofer").options].some(o => o.value === sessionUser.nume)) {
+      $("sofer").insertAdjacentHTML("beforeend", `<option value="${esc(sessionUser.nume)}">${esc(sessionUser.nume)}</option>`);
+    }
     $("sofer").value = sessionUser.nume;
     showTab("New");
-  }
-}
-
-async function doLogin() {
-  const nume = $("loginUser").value;
-  const pin = $("loginPin").value.trim();
-  try {
-    const res = await sheet({ action: "login", nume, pin });
-    sessionUser = res.user;
-    localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
-    $("authModal").style.display = "none";
-    $("loginPin").value = "";
-    applyRolePermissions();
-    await fromCourse();
-    toast(`✅ Autentificat: ${sessionUser.nume}`);
-  } catch (e) {
-    toast("❌ " + e.message, 4000);
   }
 }
 
 function logout() {
   localStorage.removeItem(SESSION_KEY);
   sessionUser = null;
+  pendingRegistration = false;
+  $("registerBox").style.display = "none";
+  $("gmailInput").readOnly = false;
+  $("btnGmailLogin").textContent = "Continuă cu Gmail";
+  showAuthError("");
   $("authModal").style.display = "flex";
 }
 
@@ -726,6 +955,12 @@ function triggerBonScan() {
 
 async function init() {
   $("dt").value = new Date().toISOString().slice(0, 10);
+
+  if (GOOGLE_CLIENT_ID && window.google?.accounts?.id) {
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+    google.accounts.id.renderButton($("gSignBtnWrap"), { theme: "outline", size: "large", width: 340 });
+  }
+
   try {
     const d = await (await fetch(API_URL)).json();
     courses = d.courses || [];
@@ -753,18 +988,24 @@ async function init() {
 
 async function loadSoferi(keep) {
   try {
-    soferi = (await sheet({ action: "soferi" })).soferi;
+    soferi = (await sheet({ action: "soferi" })).soferi || [];
   } catch (e) {
     soferi = [];
+    showAuthError("Nu s-a putut încărca lista de șoferi: " + e.message);
   }
-  const opts = soferi.map(s => `<option>${esc(s.nume)}</option>`).join("");
-  $("sofer").innerHTML = soferi.length ? opts : `<option value="">— fără șoferi —</option>`;
-  $("loginUser").innerHTML = `<option value="admin">Admin (Acces complet)</option>` + opts;
+
+  const opts = soferi.map(s => `<option value="${esc(s.nume)}">${esc(s.nume)}${s.nr_auto ? " (" + esc(s.nr_auto) + ")" : ""}</option>`).join("");
+  const simpleOpts = soferi.map(s => `<option value="${esc(s.nume)}">${esc(s.nume)}</option>`).join("");
+
+  $("sofer").innerHTML = soferi.length ? simpleOpts : `<option value="">— fără șoferi —</option>`;
+  $("loginDriverSelect").innerHTML = soferi.length
+    ? `<option value="">— Alege șoferul —</option>` + opts
+    : `<option value="">Niciun șofer înregistrat (folosește Gmail)</option>`;
 
   if (keep) $("sofer").value = keep;
   if (sessionUser && isDriver()) $("sofer").value = sessionUser.nume;
 
-  $("fSofer").innerHTML = `<option value="">Toți șoferii</option>` + opts;
+  $("fSofer").innerHTML = `<option value="">Toți șoferii</option>` + simpleOpts;
 }
 
 async function addSofer() {
@@ -801,7 +1042,7 @@ async function fromCourse() {
     return;
   }
 
-  const sf = soferi.find(x => x.nume === sofer) || {};
+  const sf = soferi.find(x => x.nume === sofer) || sessionUser || {};
   model = {
     id: data + "_" + norm(sofer).replace(/\s/g, "-") + "_" + norm(c.name).replace(/\s/g, "-"),
     sofer, cursa: c.name, data, scop: "Livrare marfă la clienți",
@@ -868,14 +1109,12 @@ function prepareCanvasForOcrAndSave(file, max = 1600) {
       const w = Math.round(img.width * k);
       const h = Math.round(img.height * k);
 
-      // نسخه رنگی/تمیز برای ذخیره به‌عنوان مدرک در Drive
       const proofCanvas = document.createElement("canvas");
       proofCanvas.width = w;
       proofCanvas.height = h;
       proofCanvas.getContext("2d").drawImage(img, 0, 0, w, h);
       const base64Proof = proofCanvas.toDataURL("image/jpeg", 0.82).split(",")[1];
 
-      // نسخه پیش‌پردازش شده برای OCR
       const ocrCanvas = document.createElement("canvas");
       ocrCanvas.width = w;
       ocrCanvas.height = h;
@@ -952,7 +1191,6 @@ async function scanBon(inp) {
   try {
     const { ocrCanvas, base64Proof } = await prepareCanvasForOcrAndSave(file);
 
-    // اجرای همزمان OCR و آپلود عکس مدرک در Drive
     const [ocrRes, uploadRes] = await Promise.all([
       Tesseract.recognize(ocrCanvas, "ron+eng", {
         logger: m => {
