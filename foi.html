@@ -20,18 +20,84 @@
     --bad: #c02626;
     --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
     --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.16);
-    --r: 14px;
   }
 
   * { box-sizing: border-box; }
 
   body {
     margin: 0;
-    padding-bottom: 104px;
+    padding-bottom: 108px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: radial-gradient(circle at top right, #e2e8f0 0%, var(--bg) 55%);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Login Modal / Overlay */
+  .auth-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 400px;
+    background: #fff;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--line-soft);
+  }
+
+  .auth-card h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .auth-card p {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .auth-field {
+    margin-bottom: 14px;
+  }
+
+  .auth-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+
+  .auth-field select,
+  .auth-field input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    background: #f8fafc;
+    outline: none;
+  }
+
+  .auth-field input:focus,
+  .auth-field select:focus {
+    border-color: var(--gold-2);
+    background: #fffdf5;
   }
 
   /* Top Header */
@@ -41,7 +107,7 @@
     z-index: 30;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    background: rgba(15, 23, 42, 0.92);
+    background: rgba(15, 23, 42, 0.94);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     color: #fff;
     padding: 10px 18px;
@@ -59,12 +125,11 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     font-weight: 800;
     letter-spacing: 0.4px;
-    font-size: 15px;
+    font-size: 14px;
     color: #fff;
-    margin-right: 6px;
   }
 
   .brand-dot {
@@ -73,6 +138,17 @@
     border-radius: 50%;
     background: linear-gradient(135deg, var(--gold-2), var(--gold));
     box-shadow: 0 0 12px rgba(212, 167, 44, 0.7);
+  }
+
+  .role-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(212, 167, 44, 0.2);
+    color: #fcd34d;
+    border: 1px solid rgba(212, 167, 44, 0.35);
+    text-transform: uppercase;
   }
 
   .ctl {
@@ -94,19 +170,10 @@
     font-size: 13px;
     font-weight: 600;
     outline: none;
-    transition: border-color 0.2s, background 0.2s;
   }
 
-  .ctl select option {
-    background: #0f172a;
-    color: #fff;
-  }
-
-  .ctl select:focus,
-  .ctl input:focus {
-    border-color: var(--gold-2);
-    background: rgba(255, 255, 255, 0.14);
-  }
+  .ctl select option { background: #0f172a; color: #fff; }
+  .ctl select:disabled { opacity: 0.75; cursor: not-allowed; }
 
   .sp { flex: 1; }
 
@@ -123,6 +190,7 @@
     font-weight: 700;
     font-size: 13px;
     cursor: pointer;
+    text-decoration: none;
     box-shadow: 0 4px 12px rgba(180, 138, 30, 0.28);
     transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
   }
@@ -155,9 +223,9 @@
     border: 1px solid var(--line-soft);
   }
 
-  .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+  .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
 
-  /* Document Sheet Container */
+  /* Sheet Document */
   .page {
     width: 297mm;
     min-height: 210mm;
@@ -191,13 +259,7 @@
     border: 2px solid var(--gold-2);
   }
 
-  .top h1 {
-    margin: 0;
-    font-size: 25px;
-    flex: 1;
-    letter-spacing: 0.6px;
-    font-weight: 800;
-  }
+  .top h1 { margin: 0; font-size: 25px; flex: 1; letter-spacing: 0.6px; font-weight: 800; }
 
   .nr {
     text-align: right;
@@ -209,12 +271,8 @@
     border: 1px solid var(--line-soft);
   }
 
-  .nr b {
-    font-size: 15px;
-    color: var(--gold);
-  }
+  .nr b { font-size: 15px; color: var(--gold); }
 
-  /* Meta Grid */
   .meta {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -256,10 +314,7 @@
     outline: none;
   }
 
-  input.in[readonly] {
-    color: var(--ink-soft);
-    cursor: default;
-  }
+  input.in[readonly] { color: var(--ink-soft); cursor: default; }
 
   .sec-head {
     display: flex;
@@ -295,7 +350,6 @@
     padding: 8px 9px;
     font-weight: 700;
     font-size: 11px;
-    letter-spacing: 0.2px;
   }
 
   td {
@@ -318,7 +372,6 @@
     border-top: 2px solid var(--line);
   }
 
-  /* Summary KPI Strip */
   .tot {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -349,11 +402,7 @@
     color: var(--ink);
   }
 
-  .kpi.accent {
-    background: var(--gold-bg);
-    border-color: rgba(180, 138, 30, 0.3);
-  }
-
+  .kpi.accent { background: var(--gold-bg); border-color: rgba(180, 138, 30, 0.3); }
   .kpi.accent b { color: var(--gold); }
 
   .sign {
@@ -365,41 +414,19 @@
     color: var(--ink-soft);
   }
 
-  .sign div {
-    border-top: 1.5px solid var(--ink);
-    padding-top: 6px;
-    text-align: center;
-    font-weight: 600;
-  }
+  .sign div { border-top: 1.5px solid var(--ink); padding-top: 6px; text-align: center; font-weight: 600; }
 
-  .msg {
-    text-align: center;
-    padding: 54px 20px;
-    color: var(--ink-soft);
-    font-size: 14px;
-  }
+  .msg { text-align: center; padding: 54px 20px; color: var(--ink-soft); font-size: 14px; }
 
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 14px;
-  }
-
-  .filters select,
-  .filters input {
-    padding: 8px 12px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font-size: 13px;
-    background: #fff;
-    color: var(--ink);
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .filters select, .filters input {
+    padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+    font-size: 13px; background: #fff; color: var(--ink);
   }
 
   .scroll { overflow-x: auto; }
 
-  /* Floating Bottom Navigation Panel */
+  /* Floating Bottom Dock */
   .bottom-dock {
     position: fixed;
     left: 50%;
@@ -435,19 +462,11 @@
     transition: all 0.18s ease;
   }
 
-  .dock-btn:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .dock-btn.on {
-    background: #fff;
-    color: var(--ink);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-  }
+  .dock-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+  .dock-btn.on { background: #fff; color: var(--ink); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
 
   .dock-btn.scan-pill {
-    background: rgba(15, 138, 95, 0.2);
+    background: rgba(15, 138, 95, 0.22);
     color: #6ee7b7;
     border: 1px solid rgba(110, 231, 183, 0.28);
   }
@@ -457,14 +476,8 @@
     color: #fff;
   }
 
-  .dock-sep {
-    width: 1px;
-    height: 22px;
-    background: rgba(255, 255, 255, 0.14);
-    margin: 0 2px;
-  }
+  .dock-sep { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.14); margin: 0 2px; }
 
-  /* Toast */
   .toast {
     position: fixed;
     left: 50%;
@@ -488,16 +501,8 @@
 
   @media print {
     body { background: #fff; padding-bottom: 0; }
-    .topbar, .bottom-dock, .noprint, .toast { display: none !important; }
-    .page {
-      margin: 0;
-      box-shadow: none;
-      border: 0;
-      border-radius: 0;
-      width: auto;
-      min-height: 0;
-      padding: 8mm 10mm;
-    }
+    .topbar, .bottom-dock, .noprint, .toast, .auth-overlay { display: none !important; }
+    .page { margin: 0; box-shadow: none; border: 0; border-radius: 0; width: auto; min-height: 0; padding: 8mm 10mm; }
     .f { background: transparent; border: 0; border-bottom: 1px solid #94a3b8; border-radius: 0; padding: 2px 0; }
     .kpi { background: #f8fafc; }
     tr { break-inside: avoid; }
@@ -522,14 +527,36 @@
 </head>
 <body>
 
+<!-- Login Modal -->
+<div class="auth-overlay" id="authModal">
+  <div class="auth-card">
+    <h2>Autentificare AYT</h2>
+    <p>Alege contul de șofer (acces limitat la pagina proprie) sau Administrator.</p>
+    <div class="auth-field">
+      <label for="loginUser">Cont / Șofer</label>
+      <select id="loginUser">
+        <option value="admin">Admin (Acces complet)</option>
+      </select>
+    </div>
+    <div class="auth-field">
+      <label for="loginPin">Cod PIN</label>
+      <input type="password" id="loginPin" inputmode="numeric" placeholder="Introdu codul PIN">
+    </div>
+    <button class="btn ok" style="width:100%" onclick="doLogin()">🔐 Intră în aplicație</button>
+  </div>
+</div>
+
 <!-- Top Bar -->
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand"><span class="brand-dot"></span>AYT PARCURS</div>
+    <div class="brand">
+      <span class="brand-dot"></span>AYT PARCURS
+      <span class="role-badge" id="roleBadge">...</span>
+    </div>
 
     <span id="newCtl" style="display:contents">
       <label class="ctl">Șofer <select id="sofer"></select></label>
-      <button class="btn ghost sm" onclick="addSofer()">+ Șofer</button>
+      <button class="btn ghost sm" id="addSoferBtn" onclick="addSofer()">+ Șofer</button>
       <label class="ctl">Cursă <select id="sel"></select></label>
       <label class="ctl">Data <input type="date" id="dt"></label>
     </span>
@@ -538,6 +565,7 @@
 
     <button class="btn ghost sm" onclick="window.print()">🖨 Printează / PDF</button>
     <button class="btn ok sm" id="saveBtnTop" onclick="saveFoaie()">💾 Salvează</button>
+    <button class="btn bad sm" onclick="logout()">Ieșire</button>
   </div>
 </header>
 
@@ -557,7 +585,7 @@
       <input type="month" id="fLuna">
       <select id="fSofer"><option value="">Toți șoferii</option></select>
       <button class="btn sm" onclick="loadArh()">🔍 Caută</button>
-      <button class="btn ghost-light sm" onclick="exportCsv()">⬇ Export CSV</button>
+      <button class="btn ghost-light sm" id="csvBtn" onclick="exportCsv()">⬇ Export CSV</button>
     </div>
     <div class="scroll">
       <div id="arh"><div class="msg">Alege luna și apasă Caută.</div></div>
@@ -573,7 +601,7 @@
   <button class="dock-btn" id="dockArh" onclick="showTab('Arh')">
     <span>🗂</span><span class="lbl">Arhivă</span>
   </button>
-  <div class="dock-sep"></div>
+  <div class="dock-sep" id="dockSep"></div>
   <button class="dock-btn scan-pill" onclick="triggerBonScan()">
     <span>📷</span><span class="lbl">Scan Bon</span>
   </button>
@@ -586,7 +614,8 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbw1scAQgfp-AZ8ExrB2T_OHovF7ncvqgEzCQncCJMiYe1a-keLZ33NSYNhqmFG2T5GWpA/exec";
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbxE4fWLX_xe_myIIAlbAqYdlFoTmuR-27W30N0mcGeT66prBFSnxdDfBVNQdEpIrGA3/exec";
+const SHEET_URL = "PUNE_AICI_URL_WEB_APP";
+const SESSION_KEY = "ayt_parcurs_session_v1";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -595,6 +624,9 @@ const fmtD = v => { const p = String(v).slice(0,10).split("-"); return p.length 
 const f2 = n => (Math.round(n * 100) / 100).toLocaleString("ro-RO");
 
 let courses = [], soferi = [], locs = {}, model = null, arhList = [];
+let sessionUser = null; // { nume, role: 'sofer' | 'admin', marca, nr_auto, norma }
+
+function isDriver() { return sessionUser && sessionUser.role === "sofer"; }
 
 function toast(m, ms = 2500) {
   const t = $("toast");
@@ -606,17 +638,65 @@ function toast(m, ms = 2500) {
 
 async function sheet(p) {
   if (SHEET_URL.indexOf("http") !== 0) throw new Error("Setează SHEET_URL în fișier");
+  const payload = Object.assign({}, p, {
+    callerRole: sessionUser ? sessionUser.role : "",
+    callerSofer: sessionUser ? sessionUser.nume : ""
+  });
   const r = await fetch(SHEET_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(p)
+    body: JSON.stringify(payload)
   });
   const d = await r.json();
   if (d.status !== "success") throw new Error(d.message || "Eroare");
   return d;
 }
 
+function applyRolePermissions() {
+  if (!sessionUser) return;
+  const driver = isDriver();
+  $("roleBadge").textContent = driver ? `Șofer: ${sessionUser.nume}` : "Admin";
+
+  // محدود کردن دسترسی راننده به صفحه خود و مخفی کردن آرشیو و دکمه افزودن راننده
+  $("dockArh").style.display = driver ? "none" : "";
+  $("dockSep").style.display = driver ? "none" : "";
+  $("addSoferBtn").style.display = driver ? "none" : "";
+  $("sofer").disabled = driver;
+
+  if (driver) {
+    $("sofer").value = sessionUser.nume;
+    showTab("New");
+  }
+}
+
+async function doLogin() {
+  const nume = $("loginUser").value;
+  const pin = $("loginPin").value.trim();
+  try {
+    const res = await sheet({ action: "login", nume, pin });
+    sessionUser = res.user;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
+    $("authModal").style.display = "none";
+    $("loginPin").value = "";
+    applyRolePermissions();
+    await fromCourse();
+    toast(`✅ Autentificat: ${sessionUser.nume}`);
+  } catch (e) {
+    toast("❌ " + e.message, 4000);
+  }
+}
+
+function logout() {
+  localStorage.removeItem(SESSION_KEY);
+  sessionUser = null;
+  $("authModal").style.display = "flex";
+}
+
 function showTab(t) {
+  if (t === "Arh" && isDriver()) {
+    toast("🔒 Accesul la arhivă este restricționat pentru șoferi");
+    t = "New";
+  }
   const isNew = t === "New";
   $("vNew").style.display = isNew ? "" : "none";
   $("vArh").style.display = isNew ? "none" : "";
@@ -655,8 +735,20 @@ async function init() {
     $("page").innerHTML = `<div class="msg">Eroare de conexiune la lista de curse.</div>`;
     return;
   }
+
   await loadSoferi();
-  fromCourse();
+
+  const saved = localStorage.getItem(SESSION_KEY);
+  if (saved) {
+    try {
+      sessionUser = JSON.parse(saved);
+      $("authModal").style.display = "none";
+      applyRolePermissions();
+      await fromCourse();
+      return;
+    } catch (_) {}
+  }
+  $("authModal").style.display = "flex";
 }
 
 async function loadSoferi(keep) {
@@ -664,20 +756,24 @@ async function loadSoferi(keep) {
     soferi = (await sheet({ action: "soferi" })).soferi;
   } catch (e) {
     soferi = [];
-    toast("⚠️ " + e.message, 4000);
   }
-  $("sofer").innerHTML = soferi.length
-    ? soferi.map(s => `<option>${esc(s.nume)}</option>`).join("")
-    : `<option value="">— fără șoferi —</option>`;
+  const opts = soferi.map(s => `<option>${esc(s.nume)}</option>`).join("");
+  $("sofer").innerHTML = soferi.length ? opts : `<option value="">— fără șoferi —</option>`;
+  $("loginUser").innerHTML = `<option value="admin">Admin (Acces complet)</option>` + opts;
+
   if (keep) $("sofer").value = keep;
-  $("fSofer").innerHTML = `<option value="">Toți șoferii</option>` + soferi.map(s => `<option>${esc(s.nume)}</option>`).join("");
+  if (sessionUser && isDriver()) $("sofer").value = sessionUser.nume;
+
+  $("fSofer").innerHTML = `<option value="">Toți șoferii</option>` + opts;
 }
 
 async function addSofer() {
+  if (isDriver()) return;
   const n = (prompt("Numele șoferului:") || "").trim();
   if (!n) return;
+  const pin = (prompt("Cod PIN pentru șofer (opțional):") || "").trim();
   try {
-    await sheet({ action: "addSofer", nume: n });
+    await sheet({ action: "addSofer", nume: n, pin });
     await loadSoferi(n);
     fromCourse();
     toast("✅ Șofer adăugat");
@@ -694,13 +790,17 @@ function addr(cu) {
 }
 
 async function fromCourse() {
+  if (!sessionUser) return;
   const c = courses[$("sel").value];
   if (!c) return;
-  const data = $("dt").value, sofer = $("sofer").value;
+  const data = $("dt").value;
+  const sofer = isDriver() ? sessionUser.nume : $("sofer").value;
+
   if (!sofer) {
     $("page").innerHTML = `<div class="msg">Nu există șoferi. Adaugă-i în tabul SOFERI din Sheet sau cu butonul „+ Șofer”.</div>`;
     return;
   }
+
   const sf = soferi.find(x => x.nume === sofer) || {};
   model = {
     id: data + "_" + norm(sofer).replace(/\s/g, "-") + "_" + norm(c.name).replace(/\s/g, "-"),
@@ -711,6 +811,7 @@ async function fromCourse() {
     stops: c.customers.map(cu => ({ client: cu.name, adresa: addr(cu), ora_sosire: "", ora_plecare: "", observatii: "" }))
   };
   build();
+
   try {
     const ex = await sheet({ action: "get", id: model.id });
     openModel(ex.foaie);
@@ -743,6 +844,10 @@ function openModel(f) {
 }
 
 function fuelRow(x = {}) {
+  const docHtml = x.dovada_url
+    ? `<a class="btn ghost-light sm" href="${esc(x.dovada_url)}" target="_blank" rel="noopener">📎 Bon</a>`
+    : `<span style="color:var(--ink-soft);font-size:11px">—</span>`;
+
   return `<tr>
     <td><input class="in fs" value="${esc(x.statie)}" placeholder="Stație"></td>
     <td><input class="in fb" value="${esc(x.nr_bon)}" placeholder="Nr. bon"></td>
@@ -750,23 +855,36 @@ function fuelRow(x = {}) {
     <td><input class="in fl" type="number" step="0.01" inputmode="decimal" value="${esc(x.litri)}"></td>
     <td><input class="in fp" type="number" step="0.01" inputmode="decimal" value="${esc(x.pret_l)}"></td>
     <td class="ft" style="text-align:right;font-weight:700">${x.total ? f2(x.total) : ""}</td>
+    <td class="fdov" data-url="${esc(x.dovada_url || "")}" style="text-align:center">${docHtml}</td>
     <td class="noprint" style="width:38px;text-align:center"><button class="btn bad sm" onclick="this.closest('tr').remove();calc()">✕</button></td>
   </tr>`;
 }
 
-function prepareCanvasForOcr(file, max = 1800) {
+function prepareCanvasForOcrAndSave(file, max = 1600) {
   return new Promise((res, rej) => {
     const img = new Image(), u = URL.createObjectURL(file);
     img.onload = () => {
       const k = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
-      const ctx = c.getContext("2d");
-      ctx.filter = "grayscale(100%) contrast(145%)";
-      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const w = Math.round(img.width * k);
+      const h = Math.round(img.height * k);
+
+      // نسخه رنگی/تمیز برای ذخیره به‌عنوان مدرک در Drive
+      const proofCanvas = document.createElement("canvas");
+      proofCanvas.width = w;
+      proofCanvas.height = h;
+      proofCanvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      const base64Proof = proofCanvas.toDataURL("image/jpeg", 0.82).split(",")[1];
+
+      // نسخه پیش‌پردازش شده برای OCR
+      const ocrCanvas = document.createElement("canvas");
+      ocrCanvas.width = w;
+      ocrCanvas.height = h;
+      const octx = ocrCanvas.getContext("2d");
+      octx.filter = "grayscale(100%) contrast(145%)";
+      octx.drawImage(img, 0, 0, w, h);
+
       URL.revokeObjectURL(u);
-      res(c);
+      res({ ocrCanvas, base64Proof });
     };
     img.onerror = () => rej(new Error("Imaginea nu poate fi citită"));
     img.src = u;
@@ -799,7 +917,6 @@ function parseReceiptText(rawText) {
   if (dMatch) data = `${dMatch[3]}-${dMatch[2]}-${dMatch[1]}`;
 
   let litri = null, pret_l = null, total = null;
-
   const prodLine = lines.find(l => /(?:motorina|benzina|diesel|gpl|litri|\bL\b)/i.test(l) && /\d+[.,]\d+/.test(l));
   if (prodLine) {
     const nums = [...prodLine.matchAll(/(\d+[.,]\d{1,3})/g)].map(m => parseNumRo(m[1])).filter(n => n > 0);
@@ -831,31 +948,51 @@ function parseReceiptText(rawText) {
 
 async function scanBon(inp) {
   const file = inp.files[0]; inp.value = ""; if (!file) return;
-  toast("⏳ Se citește bonul gratuit (OCR)...", 0);
+  toast("⏳ Se procesează bonul și se salvează dovada...", 0);
   try {
-    const canvas = await prepareCanvasForOcr(file);
-    const res = await Tesseract.recognize(canvas, "ron+eng", {
-      logger: m => {
-        if (m.status === "recognizing text" && typeof m.progress === "number") {
-          toast(`⏳ OCR: ${Math.round(m.progress * 100)}%`, 0);
+    const { ocrCanvas, base64Proof } = await prepareCanvasForOcrAndSave(file);
+
+    // اجرای همزمان OCR و آپلود عکس مدرک در Drive
+    const [ocrRes, uploadRes] = await Promise.all([
+      Tesseract.recognize(ocrCanvas, "ron+eng", {
+        logger: m => {
+          if (m.status === "recognizing text" && typeof m.progress === "number") {
+            toast(`⏳ OCR: ${Math.round(m.progress * 100)}%`, 0);
+          }
         }
-      }
-    });
-    const b = parseReceiptText(res.data.text || "");
+      }),
+      sheet({
+        action: "uploadBon",
+        image: base64Proof,
+        mime: "image/jpeg",
+        sofer: model ? model.sofer : (sessionUser ? sessionUser.nume : "sofer"),
+        data: model ? model.data : $("dt").value
+      })
+    ]);
+
+    const dovadaUrl = uploadRes.dovada_url || "";
+    const b = parseReceiptText(ocrRes.data.text || "");
     let l = parseFloat(b.litri), p = parseFloat(b.pret_l), t = parseFloat(b.total);
     if (!p && l && t) p = Math.round((t / l) * 100) / 100;
     if (!l && p && t) l = Math.round((t / p) * 100) / 100;
     if (!t && l && p) t = Math.round((l * p) * 100) / 100;
 
-    $("fuel").insertAdjacentHTML("beforeend", fuelRow({ statie: b.statie || "", nr_bon: b.nr_bon || "", litri: l || "", pret_l: p || "", total: t || "" }));
+    $("fuel").insertAdjacentHTML("beforeend", fuelRow({
+      statie: b.statie || "",
+      nr_bon: b.nr_bon || "",
+      litri: l || "",
+      pret_l: p || "",
+      total: t || "",
+      dovada_url: dovadaUrl
+    }));
     bind(); calc();
 
     const w = [];
     if (!l || !p) w.push("completează câmpurile lipsă");
     if (l && p && t && Math.abs(l * p - t) > Math.max(0.5, t * 0.03)) w.push("totalul nu se potrivește cu litri × preț");
-    if (b.data && b.data !== model.data) w.push("data bonului (" + fmtD(b.data) + ") diferă de data foii");
+    if (b.data && model && b.data !== model.data) w.push("data bonului diferă de data foii");
     w.push("completează km bord");
-    toast("⚠️ Verifică (OCR gratuit): " + w.join("; "), 7000);
+    toast("📎 Bon salvat ca dovadă! Verifică: " + w.join("; "), 7000);
   } catch (e) {
     toast("❌ " + (e.message || e), 5000);
   }
@@ -920,7 +1057,7 @@ function build() {
     <div class="scroll">
       <table>
         <thead>
-          <tr><th>Stație</th><th>Nr. bon</th><th style="width:92px">Km bord</th><th style="width:92px">Litri</th><th style="width:100px">Preț/L</th><th style="width:105px">Total lei</th><th class="noprint"></th></tr>
+          <tr><th>Stație</th><th>Nr. bon</th><th style="width:92px">Km bord</th><th style="width:92px">Litri</th><th style="width:100px">Preț/L</th><th style="width:105px">Total lei</th><th style="width:74px">Dovadă</th><th class="noprint"></th></tr>
         </thead>
         <tbody id="fuel">${m.fuel.map(fuelRow).join("")}</tbody>
       </table>
@@ -968,13 +1105,15 @@ function collect() {
   const km = !isNaN(k1) && !isNaN(k2) ? k2 - k1 : "";
   const fuel = [...document.querySelectorAll("#fuel tr")].map(tr => {
     const l = parseFloat(tr.querySelector(".fl").value), p = parseFloat(tr.querySelector(".fp").value);
+    const dov = tr.querySelector(".fdov")?.dataset.url || "";
     return {
       statie: tr.querySelector(".fs").value,
       nr_bon: tr.querySelector(".fb").value,
       km: tr.querySelector(".fk").value,
       litri: l,
       pret_l: p,
-      total: l && p ? Math.round(l * p * 100) / 100 : ""
+      total: l && p ? Math.round(l * p * 100) / 100 : "",
+      dovada_url: dov
     };
   }).filter(x => x.litri);
 
@@ -1015,6 +1154,7 @@ async function saveFoaie() {
 }
 
 async function loadArh() {
+  if (isDriver()) return;
   $("arh").innerHTML = `<div class="msg">Se încarcă...</div>`;
   try {
     arhList = (await sheet({ action: "list", luna: $("fLuna").value, sofer: $("fSofer").value })).foi;
@@ -1073,6 +1213,7 @@ async function openArh(i) {
 }
 
 async function delArh(i) {
+  if (isDriver()) return;
   if (!confirm("Ștergi foaia " + arhList[i].nr + "?")) return;
   try {
     await sheet({ action: "delete", id: arhList[i].id });
@@ -1084,6 +1225,7 @@ async function delArh(i) {
 }
 
 function exportCsv() {
+  if (isDriver()) return;
   if (!arhList.length) { toast("Nu există date de exportat"); return; }
   const cols = ["nr","data","sofer","cursa","marca","nr_auto","km_start","km_sosire","km_total","norma","consum_normat","litri","suma","nr_clienti","scop"];
   const csv = [cols.join(";")].concat(arhList.map(r => cols.map(c => '"' + String(r[c] ?? "").replace(/"/g, '""') + '"').join(";"))).join("\n");
