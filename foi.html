@@ -171,34 +171,34 @@
     z-index: 30;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    background: rgba(15, 23, 42, 0.95);
+    background: rgba(15, 23, 42, 0.96);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     color: #fff;
-    padding: 9px 16px;
+    padding: 8px 14px;
   }
 
   .topbar-inner {
     max-width: 1260px;
     margin: 0 auto;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px 12px;
+    gap: 8px;
     align-items: center;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     font-weight: 800;
     letter-spacing: 0.4px;
     font-size: 14px;
     color: #fff;
+    flex-shrink: 0;
   }
 
   .brand-logo {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     object-fit: cover;
     border: 1.5px solid var(--gold-2);
@@ -207,17 +207,28 @@
   .role-badge {
     font-size: 11px;
     font-weight: 800;
-    padding: 3px 9px;
+    padding: 3px 8px;
     border-radius: 999px;
     background: rgba(212, 167, 44, 0.2);
     color: #fcd34d;
     border: 1px solid rgba(212, 167, 44, 0.35);
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .desktop-ctls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .ctl {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     font-size: 12px;
     color: #cbd5e1;
   }
@@ -225,35 +236,84 @@
   .ctl select,
   .ctl input[type="date"],
   .ctl input[type="month"] {
-    padding: 7px 10px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.08);
+    padding: 6px 9px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.09);
     color: #fff;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     outline: none;
   }
 
   .ctl select option { background: #0f172a; color: #fff; }
-  .ctl select:disabled { opacity: 0.8; cursor: not-allowed; }
+  .ctl select:disabled { opacity: 0.85; cursor: not-allowed; }
 
   .sp { flex: 1; }
+
+  /* Mobile Sub-Filter Bar & Overflow Popover */
+  .mobile-subbar {
+    display: none;
+    max-width: 1260px;
+    margin: 8px auto 0;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .mobile-subbar .ctl {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .mobile-subbar .ctl select,
+  .mobile-subbar .ctl input {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .more-menu {
+    position: fixed;
+    top: 56px;
+    right: 12px;
+    z-index: 55;
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: var(--shadow-lg);
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 170px;
+  }
+
+  .more-menu.open { display: flex; }
+  .more-menu .btn { justify-content: flex-start; width: 100%; }
 
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 9px 14px;
+    padding: 8px 13px;
     border: 0;
-    border-radius: 11px;
+    border-radius: 10px;
     background: linear-gradient(135deg, var(--gold-2), var(--gold));
     color: #fff;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 12.5px;
     cursor: pointer;
     text-decoration: none;
+    white-space: nowrap;
     box-shadow: 0 4px 12px rgba(180, 138, 30, 0.28);
     transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
   }
@@ -569,7 +629,7 @@
 
   @media print {
     body { background: #fff; padding-bottom: 0; }
-    .topbar, .bottom-dock, .noprint, .toast, .auth-overlay { display: none !important; }
+    .topbar, .bottom-dock, .more-menu, .noprint, .toast, .auth-overlay { display: none !important; }
     .page { margin: 0; box-shadow: none; border: 0; border-radius: 0; width: auto; min-height: 0; padding: 8mm 10mm; }
     .f { background: transparent; border: 0; border-bottom: 1px solid #94a3b8; border-radius: 0; padding: 2px 0; }
     .kpi { background: #f8fafc; }
@@ -586,17 +646,47 @@
     .top h1 { font-size: 20px; }
   }
 
+  /* بهینه‌سازی اختصاصی موبایل برای حذف شلوغی بالای صفحه */
+  @media (max-width: 760px) {
+    .desktop-ctls,
+    .topbar .scan-top,
+    .topbar .print-btn,
+    .topbar .logout-btn {
+      display: none !important;
+    }
+
+    .mobile-subbar {
+      display: grid;
+    }
+
+    .mobile-subbar.hidden-subbar {
+      display: none !important;
+    }
+
+    .role-badge {
+      max-width: 112px;
+      font-size: 10.5px;
+    }
+  }
+
   @media (max-width: 600px) {
     .meta { grid-template-columns: 1fr; }
     .dock-btn span.lbl { display: none; }
-    .dock-btn { padding: 10px 12px; font-size: 15px; }
+    .dock-btn { padding: 10px 13px; font-size: 15px; }
   }
 </style>
 </head>
 <body>
 
-<!-- Input مشترک دوربین / گالری برای اسکن قبض از هر جای پنل -->
+<!-- Input مشترک دوربین / گالری برای اسکن قبض -->
 <input type="file" id="bonIn" accept="image/*" capture="environment" hidden onchange="scanBon(this)">
+
+<!-- منوی کشویی امکانات اضافه در موبایل -->
+<div class="more-menu" id="moreMenu">
+  <button class="btn ghost sm" id="addSoferBtnMob" onclick="closeMoreMenu();addSofer()">+ Adaugă Șofer</button>
+  <button class="btn ghost sm" onclick="closeMoreMenu();window.print()">🖨 Printează / PDF</button>
+  <button class="btn bad sm" onclick="closeMoreMenu();logout()">🚪 Ieșire cont</button>
+</div>
 
 <!-- Login Modal -->
 <div class="auth-overlay" id="authModal">
@@ -617,7 +707,6 @@
 
     <div class="auth-err" id="authErr"></div>
 
-    <!-- 1) Gmail Login & Self-Registration -->
     <div id="paneGmail">
       <div id="g_id_onload" data-callback="handleGoogleCredential" data-auto_prompt="false" style="display:none"></div>
       <div id="gSignBtnWrap" style="margin-bottom:12px;display:flex;justify-content:center"></div>
@@ -660,7 +749,6 @@
       <button class="btn ok" style="width:100%" id="btnGmailLogin" onclick="loginWithGmail()">Continuă cu Gmail</button>
     </div>
 
-    <!-- 2) Existing Driver List Login -->
     <div id="paneList" style="display:none">
       <div class="auth-field">
         <label for="loginDriverSelect">Alege șoferul din listă</label>
@@ -675,7 +763,6 @@
       <button class="btn ok" style="width:100%" onclick="loginWithList()">🔐 Intră ca șofer</button>
     </div>
 
-    <!-- 3) Admin Login -->
     <div id="paneAdmin" style="display:none">
       <div class="auth-field">
         <label for="loginAdminPin">Cod PIN Administrator</label>
@@ -695,20 +782,28 @@
       <span class="role-badge" id="roleBadge">...</span>
     </div>
 
-    <span id="newCtl" style="display:contents">
+    <!-- کنترل‌های دسکتاپ -->
+    <div class="desktop-ctls" id="desktopNewCtl">
       <label class="ctl">Șofer <select id="sofer"></select></label>
       <button class="btn ghost sm" id="addSoferBtn" onclick="addSofer()">+ Șofer</button>
       <label class="ctl">Cursă <select id="sel"></select></label>
       <label class="ctl">Data <input type="date" id="dt"></label>
-    </span>
+    </div>
 
     <span class="sp"></span>
 
-    <!-- دکمه Scan Bon در پنل بالا -->
     <button class="btn scan-top sm" onclick="triggerBonScan()">📷 Scan Bon</button>
-    <button class="btn ghost sm" onclick="window.print()">🖨 Print / PDF</button>
+    <button class="btn ghost sm print-btn" onclick="window.print()">🖨 Print / PDF</button>
     <button class="btn ok sm" id="saveBtnTop" onclick="saveFoaie()">💾 Salvează</button>
-    <button class="btn bad sm" onclick="logout()">Ieșire</button>
+    <button class="btn bad sm logout-btn" onclick="logout()">Ieșire</button>
+    <button class="btn ghost sm" id="moreBtn" onclick="toggleMoreMenu(event)" style="display:none">⋯</button>
+  </div>
+
+  <!-- نوار فیلتر تمیز مخصوص موبایل -->
+  <div class="mobile-subbar" id="mobileSubbar">
+    <label class="ctl">Cursă <select id="selMob"></select></label>
+    <label class="ctl">Data <input type="date" id="dtMob"></label>
+    <button class="btn ghost sm" id="mobSoferChip" onclick="onMobileSoferTap()">🚚 Șofer</button>
   </div>
 </header>
 
@@ -757,7 +852,7 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbw1scAQgfp-AZ8ExrB2T_OHovF7ncvqgEzCQncCJMiYe1a-keLZ33NSYNhqmFG2T5GWpA/exec";
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbziAMjS-gmgsCxMnoAXE99ISQTQ8SGpF_BxtJPVNA8BJfOq52sxubpaJPNC6fyrgebXtw/exec";
+const SHEET_URL = "PUNE_AICI_URL_WEB_APP";
 const GOOGLE_CLIENT_ID = "";
 const SESSION_KEY = "ayt_parcurs_session_v2";
 
@@ -773,8 +868,24 @@ let pendingRegistration = false;
 
 function isDriver() { return sessionUser && sessionUser.role === "sofer"; }
 
-// Fallback اگر فایل logo-ayt.jpg در کنار HTML نبود، از images.jpg استفاده کند
+// نمایش دکمه منوی بیشتر در صفحه‌های کوچک
+function syncResponsiveControls() {
+  const isSmall = window.innerWidth <= 760;
+  $("moreBtn").style.display = isSmall ? "inline-flex" : "none";
+}
+window.addEventListener("resize", syncResponsiveControls);
+
+function toggleMoreMenu(e) {
+  e.stopPropagation();
+  $("moreMenu").classList.toggle("open");
+}
+function closeMoreMenu() {
+  $("moreMenu").classList.remove("open");
+}
+document.addEventListener("click", () => closeMoreMenu());
+
 document.addEventListener("DOMContentLoaded", () => {
+  syncResponsiveControls();
   document.querySelectorAll(".ayt-logo-img").forEach(img => {
     img.onerror = function () {
       if (!this.dataset.triedFallback) {
@@ -948,7 +1059,10 @@ function applyRolePermissions() {
   $("dockArh").style.display = driver ? "none" : "";
   $("dockSep").style.display = driver ? "none" : "";
   $("addSoferBtn").style.display = driver ? "none" : "";
+  $("addSoferBtnMob").style.display = driver ? "none" : "";
   $("sofer").disabled = driver;
+
+  $("mobSoferChip").textContent = driver ? `🚚 ${sessionUser.nume.split(" ")[0]}` : "🚚 Șofer";
 
   if (driver) {
     if (![...$("sofer").options].some(o => o.value === sessionUser.nume)) {
@@ -957,6 +1071,21 @@ function applyRolePermissions() {
     $("sofer").value = sessionUser.nume;
     showTab("New");
   }
+}
+
+function onMobileSoferTap() {
+  if (!sessionUser) return;
+  if (isDriver()) {
+    toast(`🚚 Șofer activ: ${sessionUser.nume}`);
+    return;
+  }
+  const idx = soferi.findIndex(s => s.nume === $("sofer").value);
+  if (!soferi.length) { toast("Nu există șoferi"); return; }
+  const next = soferi[(idx + 1) % soferi.length].nume;
+  $("sofer").value = next;
+  $("mobSoferChip").textContent = `🚚 ${next.split(" ")[0]}`;
+  fromCourse();
+  toast(`🚚 Șofer: ${next}`);
 }
 
 function logout() {
@@ -978,7 +1107,8 @@ function showTab(t) {
   const isNew = t === "New";
   $("vNew").style.display = isNew ? "" : "none";
   $("vArh").style.display = isNew ? "none" : "";
-  $("newCtl").style.display = isNew ? "contents" : "none";
+  $("desktopNewCtl").style.display = isNew ? "flex" : "none";
+  $("mobileSubbar").classList.toggle("hidden-subbar", !isNew);
   $("saveBtnTop").style.display = isNew ? "" : "none";
   $("dockSave").style.display = isNew ? "" : "none";
 
@@ -999,8 +1129,21 @@ function triggerBonScan() {
   $("bonIn").click();
 }
 
+// همگام‌سازی کنترل‌های دسکتاپ و موبایل
+$("sel").onchange = () => { $("selMob").value = $("sel").value; fromCourse(); };
+$("selMob").onchange = () => { $("sel").value = $("selMob").value; fromCourse(); };
+$("dt").onchange = () => { $("dtMob").value = $("dt").value; fromCourse(); };
+$("dtMob").onchange = () => { $("dt").value = $("dtMob").value; fromCourse(); };
+$("sofer").onchange = () => {
+  const v = $("sofer").value;
+  if (v && !isDriver()) $("mobSoferChip").textContent = `🚚 ${v.split(" ")[0]}`;
+  fromCourse();
+};
+
 async function init() {
-  $("dt").value = new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  $("dt").value = today;
+  $("dtMob").value = today;
 
   if (GOOGLE_CLIENT_ID && window.google?.accounts?.id) {
     google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
@@ -1011,7 +1154,9 @@ async function init() {
     const d = await (await fetch(API_URL)).json();
     courses = d.courses || [];
     locs = d.allLocations || {};
-    $("sel").innerHTML = courses.map((c, i) => `<option value="${i}">${esc(c.name)} (${c.customers.length})</option>`).join("");
+    const courseOpts = courses.map((c, i) => `<option value="${i}">${esc(c.name)} (${c.customers.length})</option>`).join("");
+    $("sel").innerHTML = courseOpts;
+    $("selMob").innerHTML = courseOpts;
   } catch (e) {
     $("page").innerHTML = `<div class="msg">Eroare de conexiune la lista de curse.</div>`;
     return;
@@ -1050,6 +1195,7 @@ async function loadSoferi(keep) {
 
   if (keep) $("sofer").value = keep;
   if (sessionUser && isDriver()) $("sofer").value = sessionUser.nume;
+  if ($("sofer").value && !isDriver()) $("mobSoferChip").textContent = `🚚 ${$("sofer").value.split(" ")[0]}`;
 
   $("fSofer").innerHTML = `<option value="">Toți șoferii</option>` + simpleOpts;
 }
@@ -1068,8 +1214,6 @@ async function addSofer() {
     toast("❌ " + e.message, 4000);
   }
 }
-
-$("sel").onchange = $("sofer").onchange = $("dt").onchange = () => fromCourse();
 
 function addr(cu) {
   const l = cu.location || locs[norm(cu.name)] || {};
