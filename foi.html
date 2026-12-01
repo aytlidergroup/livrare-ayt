@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Foaie de parcurs – AYT</title>
+
+<!-- آیکون سایت و موبایل -->
+<link rel="icon" type="image/jpeg" href="logo-ayt.jpg">
+<link rel="apple-touch-icon" href="logo-ayt.jpg">
+<meta name="theme-color" content="#0f172a">
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -39,7 +45,7 @@
     position: fixed;
     inset: 0;
     z-index: 100;
-    background: rgba(15, 23, 42, 0.82);
+    background: rgba(15, 23, 42, 0.84);
     backdrop-filter: blur(12px);
     display: flex;
     align-items: center;
@@ -57,9 +63,25 @@
     border: 1px solid var(--line-soft);
   }
 
+  .auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .auth-brand img {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--gold-2);
+    box-shadow: 0 4px 12px rgba(180, 138, 30, 0.25);
+  }
+
   .auth-card h2 {
-    margin: 0 0 4px;
-    font-size: 21px;
+    margin: 0 0 2px;
+    font-size: 20px;
     font-weight: 800;
     color: var(--ink);
   }
@@ -149,37 +171,37 @@
     z-index: 30;
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    background: rgba(15, 23, 42, 0.94);
+    background: rgba(15, 23, 42, 0.95);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     color: #fff;
-    padding: 10px 18px;
+    padding: 9px 16px;
   }
 
   .topbar-inner {
-    max-width: 1240px;
+    max-width: 1260px;
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 14px;
+    gap: 8px 12px;
     align-items: center;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     font-weight: 800;
     letter-spacing: 0.4px;
     font-size: 14px;
     color: #fff;
   }
 
-  .brand-dot {
-    width: 10px;
-    height: 10px;
+  .brand-logo {
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--gold-2), var(--gold));
-    box-shadow: 0 0 12px rgba(212, 167, 44, 0.7);
+    object-fit: cover;
+    border: 1.5px solid var(--gold-2);
   }
 
   .role-badge {
@@ -203,7 +225,7 @@
   .ctl select,
   .ctl input[type="date"],
   .ctl input[type="month"] {
-    padding: 7px 11px;
+    padding: 7px 10px;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.08);
@@ -223,7 +245,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 10px 15px;
+    padding: 9px 14px;
     border: 0;
     border-radius: 11px;
     background: linear-gradient(135deg, var(--gold-2), var(--gold));
@@ -243,6 +265,11 @@
   .btn.ok {
     background: linear-gradient(135deg, #109e6c, var(--ok));
     box-shadow: 0 4px 12px rgba(15, 138, 95, 0.28);
+  }
+
+  .btn.scan-top {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
   }
 
   .btn.bad {
@@ -293,11 +320,12 @@
   }
 
   .top img {
-    width: 56px;
-    height: 56px;
-    border-radius: 14px;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
     object-fit: cover;
     border: 2px solid var(--gold-2);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
   }
 
   .top h1 { margin: 0; font-size: 25px; flex: 1; letter-spacing: 0.6px; font-weight: 800; }
@@ -478,7 +506,7 @@
     gap: 6px;
     padding: 7px 10px;
     border-radius: 20px;
-    background: rgba(15, 23, 42, 0.94);
+    background: rgba(15, 23, 42, 0.95);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -506,9 +534,9 @@
   .dock-btn.on { background: #fff; color: var(--ink); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
 
   .dock-btn.scan-pill {
-    background: rgba(15, 138, 95, 0.22);
-    color: #6ee7b7;
-    border: 1px solid rgba(110, 231, 183, 0.28);
+    background: rgba(14, 165, 233, 0.22);
+    color: #7dd3fc;
+    border: 1px solid rgba(125, 211, 252, 0.32);
   }
 
   .dock-btn.save-pill {
@@ -567,11 +595,19 @@
 </head>
 <body>
 
+<!-- Input مشترک دوربین / گالری برای اسکن قبض از هر جای پنل -->
+<input type="file" id="bonIn" accept="image/*" capture="environment" hidden onchange="scanBon(this)">
+
 <!-- Login Modal -->
 <div class="auth-overlay" id="authModal">
   <div class="auth-card">
-    <h2>Autentificare AYT</h2>
-    <p>Intră cu Gmail (și înregistrează-ți datele) sau selectează contul tău.</p>
+    <div class="auth-brand">
+      <img class="ayt-logo-img" src="logo-ayt.jpg" alt="AYT">
+      <div>
+        <h2>AYT – Foi de parcurs</h2>
+        <div style="font-size:12px;color:var(--ink-soft)">Autentificare șofer / administrator</div>
+      </div>
+    </div>
 
     <div class="auth-tabs">
       <button class="auth-tab on" id="tabAuthGmail" onclick="switchAuthTab('gmail')">📧 Gmail Șofer</button>
@@ -591,7 +627,6 @@
         <input type="email" id="gmailInput" placeholder="exemplu@gmail.com" autocomplete="email">
       </div>
 
-      <!-- فرم ثبت نام اولیه راننده وقتی جیمیل جدید است -->
       <div id="registerBox" style="display:none;border-top:1px dashed var(--line);padding-top:12px;margin-top:10px">
         <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:10px">
           Cont Gmail nou — completează datele tale o singură dată:
@@ -655,7 +690,8 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <span class="brand-dot"></span>AYT PARCURS
+      <img class="brand-logo ayt-logo-img" src="logo-ayt.jpg" alt="AYT">
+      <span>AYT</span>
       <span class="role-badge" id="roleBadge">...</span>
     </div>
 
@@ -668,7 +704,9 @@
 
     <span class="sp"></span>
 
-    <button class="btn ghost sm" onclick="window.print()">🖨 Printează / PDF</button>
+    <!-- دکمه Scan Bon در پنل بالا -->
+    <button class="btn scan-top sm" onclick="triggerBonScan()">📷 Scan Bon</button>
+    <button class="btn ghost sm" onclick="window.print()">🖨 Print / PDF</button>
     <button class="btn ok sm" id="saveBtnTop" onclick="saveFoaie()">💾 Salvează</button>
     <button class="btn bad sm" onclick="logout()">Ieșire</button>
   </div>
@@ -719,8 +757,7 @@
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbw1scAQgfp-AZ8ExrB2T_OHovF7ncvqgEzCQncCJMiYe1a-keLZ33NSYNhqmFG2T5GWpA/exec";
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbzsy36EgtjibhDduXA5upNJQvdEulVXAaRcWSgi-dt-YYeyGIfYkCblsKWo0V3DOg8vXA/exec";
-// اختیاری: اگر Google OAuth Client ID دارید اینجا بگذارید تا دکمه ورود یک‌کلیکی گوگل فعال شود
+const SHEET_URL = "PUNE_AICI_URL_WEB_APP";
 const GOOGLE_CLIENT_ID = "";
 const SESSION_KEY = "ayt_parcurs_session_v2";
 
@@ -735,6 +772,20 @@ let sessionUser = null;
 let pendingRegistration = false;
 
 function isDriver() { return sessionUser && sessionUser.role === "sofer"; }
+
+// Fallback اگر فایل logo-ayt.jpg در کنار HTML نبود، از images.jpg استفاده کند
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".ayt-logo-img").forEach(img => {
+    img.onerror = function () {
+      if (!this.dataset.triedFallback) {
+        this.dataset.triedFallback = "1";
+        this.src = "images.jpg";
+      } else {
+        this.style.display = "none";
+      }
+    };
+  });
+});
 
 function showAuthError(msg) {
   const el = $("authErr");
@@ -791,7 +842,6 @@ function finishLogin(user) {
   toast(`✅ Bun venit, ${sessionUser.nume}!`);
 }
 
-// رمزگشایی JWT توکن گوگل در صورت استفاده از دکمه Google Identity
 function parseJwt(token) {
   try {
     const base64Url = token.split(".")[1];
@@ -901,7 +951,6 @@ function applyRolePermissions() {
   $("sofer").disabled = driver;
 
   if (driver) {
-    // اطمینان از وجود نام راننده در لیست کشویی بالای صفحه
     if (![...$("sofer").options].some(o => o.value === sessionUser.nume)) {
       $("sofer").insertAdjacentHTML("beforeend", `<option value="${esc(sessionUser.nume)}">${esc(sessionUser.nume)}</option>`);
     }
@@ -946,11 +995,8 @@ function showTab(t) {
 function triggerBonScan() {
   if ($("vNew").style.display === "none") {
     showTab("New");
-    setTimeout(() => { const inp = $("bonIn"); if (inp) inp.click(); }, 120);
-  } else {
-    const inp = $("bonIn");
-    if (inp) inp.click();
   }
+  $("bonIn").click();
 }
 
 async function init() {
@@ -1244,7 +1290,7 @@ function build() {
 
   $("page").innerHTML = `
     <div class="top">
-      <img src="images.jpg" alt="" onerror="this.style.display='none'">
+      <img class="ayt-logo-img" src="logo-ayt.jpg" alt="AYT">
       <h1>FOAIE DE PARCURS</h1>
       <div class="nr">Nr. foaie<br><b>${esc(m.nr || "(la salvare)")}</b><br>Cursă: ${esc(m.cursa || "")}</div>
     </div>
@@ -1289,8 +1335,7 @@ function build() {
     <div class="sec-head">
       <h3>Alimentări combustibil</h3>
       <button class="btn ghost-light sm noprint" onclick="addFuel()">+ Adaugă linie</button>
-      <button class="btn ok sm noprint" onclick="document.getElementById('bonIn').click()">📷 Scanează bon</button>
-      <input type="file" id="bonIn" accept="image/*" hidden onchange="scanBon(this)">
+      <button class="btn ok sm noprint" onclick="triggerBonScan()">📷 Scanează bon</button>
     </div>
     <div class="scroll">
       <table>
