@@ -32,38 +32,38 @@
   .hint { font-size: 12px; color: #94a3b8; flex-basis: 100%; }
 
   /* ---------- foaia ---------- */
-  .page-wrap { padding: 16px; display: flex; justify-content: center; }
+  .page-wrap { padding: 16px; display: flex; justify-content: flex-start; }
   .sheet {
-    --rh: 7mm;
-    width: 281mm; background: #fff; padding: 0;
-    display: grid; grid-template-columns: 58% minmax(0, 1fr); column-gap: 4mm; align-items: stretch;
-    font-size: 8.5pt; font-weight: 700; text-transform: uppercase;
+    --rh: 3.7mm; height: 98mm;
+    width: 170mm; background: #fff; padding: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch;
+    font-size: 6.5pt; font-weight: 700; text-transform: uppercase;
   }
-  .cell { border: 1.4px solid #000; height: var(--rh); display: flex; align-items: center; padding: 0 2mm; overflow: hidden; }
+  .cell { border: 1px solid #000; height: var(--rh); display: flex; align-items: center; padding: 0 2mm; overflow: hidden; }
   .center { justify-content: center; text-align: center; }
   [contenteditable] { outline: none; }
   [contenteditable]:focus { background: #fef9c3; }
 
-  .title { background: #c8c8c8; border: 1.4px solid #000; height: var(--rh); display: flex; align-items: center; justify-content: center; font-size: 9.5pt; }
+  .title { background: #c8c8c8; border: 1px solid #000; height: var(--rh); display: flex; align-items: center; justify-content: center; font-size: 8pt; }
 
-  .top { display: grid; grid-template-columns: 42% 4% 1fr; margin-top: 1.5mm; }
+  .top { display: grid; grid-template-columns: 42% 4% 1fr; margin-top: 1mm; }
   .info { display: grid; grid-template-columns: 48% 1fr; }
-  .info .cell { white-space: nowrap; font-size: 7.5pt; }
+  .info .cell { white-space: nowrap; font-size: 6.5pt; padding: 0 1.2mm; }
   .info .cell { border-top-width: 0; }
-  .info .cell:nth-child(1), .info .cell:nth-child(2) { border-top-width: 1.4px; }
+  .info .cell:nth-child(1), .info .cell:nth-child(2) { border-top-width: 1px; }
   .info .cell:nth-child(odd) { border-right-width: 0; }
 
   .alte { grid-column: 3; display: grid; grid-template-rows: repeat(7, var(--rh)); }
   .alte .h { display: flex; align-items: center; justify-content: center; }
-  .alte .ln { border: 1.4px solid #000; border-top-width: 0; }
-  .alte .ln.first { border-top-width: 1.4px; }
-  .alte .suma { border: 1.4px solid #000; width: 62%; display: flex; align-items: center; padding: 0 2mm; }
+  .alte .ln { border: 1px solid #000; border-top-width: 0; }
+  .alte .ln.first { border-top-width: 1px; }
+  .alte .suma { border: 1px solid #000; width: 62%; display: flex; align-items: center; padding: 0 2mm; }
 
-  .inc-title { text-align: center; height: var(--rh); display: flex; align-items: center; justify-content: center; margin-top: 1mm; }
+  .inc-title { text-align: center; height: var(--rh); display: flex; align-items: center; justify-content: center; margin-top: 0; }
   .inc { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5mm; }
   table.tb { border-collapse: collapse; width: 100%; table-layout: fixed; }
   table.tb th, table.tb td {
-    border: 1.4px solid #000; height: var(--rh); padding: 0 1.5mm; font-size: 8pt; line-height: 1;
+    border: 1px solid #000; height: var(--rh); padding: 0 1.2mm; font-size: 6.5pt; line-height: 1;
     overflow: hidden; white-space: nowrap; text-overflow: clip;
   }
   table.tb th { text-align: center; }
@@ -71,14 +71,14 @@
   table.tb td.sum, table.tb th.sum { width: 26%; }
   table.tb td.tot { text-align: center; }
 
-  .total-box { margin-top: 4mm; width: 48%; border: 2px solid #000; height: calc(var(--rh) * 1.8); display: flex; align-items: center; padding: 0 2mm; font-size: 11pt; font-weight: 400; }
+  .total-box { margin-top: 1.5mm; width: 48%; border: 1.4px solid #000; height: calc(var(--rh) * 1.8); display: flex; align-items: center; padding: 0 2mm; font-size: 8pt; font-weight: 400; }
   .total-box span { font-weight: 400; }
 
   /* ---------- ștampile ---------- */
-  .stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 2.5mm; }
-  .stamp { border: 1.4px solid #000; overflow: hidden; min-width: 0; display: flex; flex-direction: column; padding: 1mm 1.5mm; min-height: 0; }
-  .stamp .t { text-align: center; font-size: 6.5pt; font-weight: 400; }
-  .stamp .o { margin-top: auto; font-size: 6pt; font-weight: 400; white-space: nowrap; }
+  .stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 2mm; }
+  .stamp { border: 1px solid #000; overflow: hidden; min-width: 0; display: flex; flex-direction: column; padding: 1mm 1.5mm; min-height: 0; }
+  .stamp .t { text-align: center; font-size: 5.5pt; font-weight: 400; }
+  .stamp .o { margin-top: auto; font-size: 5.5pt; font-weight: 400; white-space: nowrap; }
 
   .cut { grid-column: 1 / -1; border-top: 1px dashed #000; margin-top: 8mm; }
 
@@ -86,7 +86,7 @@
     body { background: #fff; }
     .toolbar { display: none !important; }
     .page-wrap { padding: 0; display: block; }
-    .sheet { width: calc(100% - 1.5mm); }
+    .sheet { width: 170mm; }
     [contenteditable]:focus { background: transparent; }
   }
 </style>
@@ -167,7 +167,7 @@ function render() {
   const n = Math.max(13, customers.length);
 
   // înălțime rând adaptată ca să încapă pe o pagină A4 landscape
-  const rh = Math.max(4.2, Math.min(7, 160 / (n + 10)));
+  const rh = Math.max(2.8, Math.min(6.5, 90 / (n + 11.8)));
   const sheet = document.getElementById("sheet");
   sheet.style.setProperty("--rh", rh.toFixed(2) + "mm");
 
@@ -228,7 +228,6 @@ function render() {
       </div>
       <div class="total-box">TOTAL INCASARI :</div>
     </div>
-    <div class="stamps">${stamps}</div>
   `;
 
   const pc = document.getElementById("plateCell");
